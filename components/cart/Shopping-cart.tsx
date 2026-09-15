@@ -140,7 +140,7 @@ export function ShoppingCart() {
     }
     setIsProcessing(true);
     try {
-      console.log("carrito", JSON.stringify(items));
+      // console.log("carrito", JSON.stringify(items));
       if (selectedClient) {
         if (selectedClient.id === 0) {
           const selectedClientResponse = await createUser({

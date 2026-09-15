@@ -11,6 +11,7 @@ import {
   ShoppingCart,
   ChefHat,
   File,
+  Wallet,
 } from "lucide-react";
 
 export type MenuItem = {
@@ -38,6 +39,7 @@ export const MENU_BY_ROL: Record<RoleType, MenuConfig> = {
     second: [
       { label: "Ingredientes", icon: Package, href: "/ingredient" },
       { label: "Gastos", icon: Package, href: "/inventory" },
+      { label: "Caja Chica", icon: Wallet, href: "/cash" },
       { label: "Usuarios", icon: Users, href: "/admin/users" },
       // { label: "Categorías", icon: Tag, href: "/dashboard/admin/categories" },
       // { label: "Promociones", icon: Gift, href: "/dashboard/admin/promotions" },

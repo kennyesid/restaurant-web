@@ -1,6 +1,6 @@
 // types/cash/cashSessionDetail.ts
 
-import { CashDenomination } from "./CashDenomination";
+import { CashDenomination } from "./cashDenomination";
 
 export type CashSessionPhase = 'APERTURA' | 'CIERRE';
 

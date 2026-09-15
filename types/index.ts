@@ -28,4 +28,8 @@ export type { CartItemDetailMistake } from "@/types/cart/cartItemDetailMistake";
 export type { ShoppingCartProps } from "@/types/cart/shoppingCartProps";
 export { ToastType } from "@/types/enum/toasType";
 export { BolivianCashCuts } from "@/types/enum/bolivianCashCuts";
+export type { CashDenomination, CashDenominationType } from "@/types/cash/cashDenomination";
+export type { CashSession, CashSessionStatus } from "@/types/cash/cashSession";
+export type { CashSessionDetail, CashSessionPhase } from "@/types/cash/cashSessionDetail";
+export type { CashMovement, CashMovementType } from "@/types/cash/cashMovement";
 
