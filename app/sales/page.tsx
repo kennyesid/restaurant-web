@@ -1,15 +1,11 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { getSales, deleteSale, getAllSalesWithDetails, getAllSalesWithDetailsCombo, getAllSalesWithDetailsDashboard } from "@/services/salesService";
+import { getSales, deleteSale, getAllSalesWithDetails, getAllSalesWithDetailsCombo, getAllSalesWithDetailsDashboard, getSalesWithDetailsByDateRange } from "@/services/salesService";
 import { Button } from "@/components/ui/button";
 import { Sale, User, Product, CartItem } from "@/types";
 import { Card } from "@/components/ui/card";
 import {
-  Trash2,
-  Eye,
-  Edit,
-  Key,
   Utensils,
   Package,
   Moon,
@@ -31,10 +27,11 @@ import { OrderTypeEnum } from "@/types/enum/orderTypeEnum";
 import { getUsers } from "@/services/usersService";
 import { getProducts } from "@/services/productsSservice";
 import { useAppDispatch, useAppSelector } from "@/store/store/hooks";
-import { startEditSale, toggleCartSide, setToggleCartFalse } from "@/store/store/slices/cartSlice";
+import { startEditSale, toggleCartSide, setToggleCartFalse, clearCart } from "@/store/store/slices/cartSlice";
 import { useRouter } from "next/navigation";
 import { ShoppingCart } from "@/components/cart/Shopping-cart";
 import { cn } from "@/lib/utils";
+import { configService } from "@/services/configService";
 
 export default function SalesPage() {
   const dispatch = useAppDispatch();
@@ -65,19 +62,35 @@ export default function SalesPage() {
   });
 
   const [currentPage, setCurrentPage] = useState(1);
+  const [allowedCategoriesCombos, setAllowedCategoriesCombos] = useState<string | null>(null);
   const itemsPerPage = 10;
 
   useEffect(() => {
-    loadSales();
+    loadSales(startDate, endDate);
     loadAll();
+    const getAllowedCategoriesCombos = configService.getParameterValue('ALLOWED_CATEGORIES_COMBOS');
+    if (getAllowedCategoriesCombos) {
+      setAllowedCategoriesCombos(getAllowedCategoriesCombos);
+    }
   }, []);
 
-  const loadSales = async () => {
+  // const loadSales = async () => {
+  //   try {
+  //     setLoading(true);
+  //     const data = await getAllSalesWithDetailsCombo();
+  //     handleResponse(data, setSales);
+  //   } catch (error) {
+  //     console.error("Error loading sales:", error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  const loadSales = async (start = startDate, end = endDate) => {
     try {
       setLoading(true);
-      // const data = await getAllSalesWithDetailsCombo();
-      const data = await getAllSalesWithDetailsDashboard();
-      // console.log("Ventas cargadas:", JSON.stringify(data));
+      const data = await getSalesWithDetailsByDateRange(start, end);
+      console.log("data", JSON.stringify(data));
       handleResponse(data, setSales);
     } catch (error) {
       console.error("Error loading sales:", error);
@@ -106,8 +119,8 @@ export default function SalesPage() {
     if (!sale.detail) return;
 
     const cartItems: CartItem[] = sale.detail.map((detailItem: any) => ({
-      id: detailItem.productId,
-      productId: detailItem.productId,
+      id: detailItem.productId || detailItem.id,
+      productId: detailItem.productId || detailItem.id,
       name: detailItem.name,
       price: detailItem.price,
       quantity: detailItem.quantity,
@@ -116,7 +129,7 @@ export default function SalesPage() {
       productFittings: detailItem.productFittings || [],
       productDetailProduct: detailItem.productDetailProduct || [],
       cartItemDetail: detailItem.cartItemDetail || [],
-      subTotal: detailItem.subTotal,
+      subTotal: detailItem.subTotal || (detailItem.price * detailItem.quantity),
       modifiedSubtotal: detailItem.modifiedSubtotal,
       reasonModification: detailItem.reasonModification,
       orderTypeSend: detailItem.orderTypeSend,
@@ -144,6 +157,8 @@ export default function SalesPage() {
   const filteredSales = sales
     .filter((sale) => {
       if (!sale.createdAt) return false;
+
+      // console.log("sale", JSON.stringify(sale));
 
       const saleDate = DateUtils.obtenerFechaBoliviaLocal(sale.createdAt);
 
@@ -201,6 +216,66 @@ export default function SalesPage() {
   const mixedSales = filteredSales.filter((s) => s.paymentType === "mixed");
   const totalSales = filteredSales.reduce((acc, sale) => acc + sale.total, 0);
 
+  const excludedCategoryIds = useMemo(() => {
+    return new Set(
+      (allowedCategoriesCombos ?? "")
+        .split(",")
+        .map((value) => Number(value.trim()))
+        .filter((value) => Number.isFinite(value))
+    );
+  }, [allowedCategoriesCombos]);
+
+  // const soldProducts = useMemo(() => {
+  //   const productMap = new Map<
+  //     number,
+  //     {
+  //       id: number;
+  //       name: string;
+  //       quantity: number;
+  //     }
+  //   >();
+
+  //   filteredSales.forEach((sale) => {
+  //     sale.detail?.forEach((detail) => {
+  //       const productId = detail.productId;
+
+  //       if (!productId) return;
+
+  //       const product = products.find(
+  //         (item) => item.id === productId
+  //       );
+
+  //       if (!product) return;
+
+  //       if (excludedCategoryIds.has(Number(product.categoryId))) {
+  //         return;
+  //       }
+
+  //       const current = productMap.get(productId);
+
+  //       if (current) {
+  //         current.quantity += detail.quantity ?? 1;
+  //       } else {
+  //         productMap.set(productId, {
+  //           id: productId,
+  //           name: product.name,
+  //           quantity: detail.quantity ?? 1,
+  //         });
+  //       }
+  //     });
+  //   });
+
+  //   return Array.from(productMap.values()).sort(
+  //     (a, b) => b.quantity - a.quantity
+  //   );
+  // }, [filteredSales, products, excludedCategoryIds]);
+
+  const productsMap = useMemo(() => {
+    const map = new Map<number, Product>();
+    products.forEach(p => map.set(p.id, p));
+    return map;
+  }, [products]);
+
   const soldProducts = useMemo(() => {
     const productMap = new Map<
       number,
@@ -211,36 +286,98 @@ export default function SalesPage() {
       }
     >();
 
+    // Helper para acumular sin repetir código
+    const addProduct = (productId: number, quantity: number) => {
+      if (!productId) return;
+
+      const product = productsMap.get(productId);
+      if (!product) return;
+
+      // Excluir categorías no deseadas
+      if (excludedCategoryIds.has(Number(product.categoryId))) return;
+
+      const current = productMap.get(productId);
+      if (current) {
+        current.quantity += quantity;
+      } else {
+        productMap.set(productId, {
+          id: productId,
+          name: product.name,
+          quantity,
+        });
+      }
+    };
+
     filteredSales.forEach((sale) => {
-      sale.detail?.forEach((detail) => {
-        const productId = detail.productId;
+      sale.detail?.forEach((detail: any) => {
+        // =====================================================
+        // CASO 1: COMBO (tiene cartItemDetail)
+        // =====================================================
+        if (Array.isArray(detail.cartItemDetail) && detail.cartItemDetail.length > 0) {
+          detail.cartItemDetail.forEach((plate: any) => {
+            (plate.productDetailProduct || []).forEach((subProduct: any) => {
+              // Solo los que el usuario seleccionó
+              if (subProduct.selected !== true) return;
 
-        if (!productId) return;
-
-        const product = products.find(
-          (item) => item.id === productId
-        );
-
-        if (!product) return;
-
-        const current = productMap.get(productId);
-
-        if (current) {
-          current.quantity += detail.quantity ?? 1;
-        } else {
-          productMap.set(productId, {
-            id: productId,
-            name: product.name,
-            quantity: detail.quantity ?? 1,
+              // Cantidad: cada plato aporta 1 (o plate.quantity si lo usas)
+              addProduct(subProduct.productId, 1);
+            });
           });
+          return; // No cuentes el combo principal como producto
         }
+
+        // =====================================================
+        // CASO 2: PRODUCTO SUELTO
+        // =====================================================
+        addProduct(detail.productId, detail.quantity ?? 1);
       });
     });
 
     return Array.from(productMap.values()).sort(
       (a, b) => b.quantity - a.quantity
     );
-  }, [filteredSales, products]);
+  }, [filteredSales, products, excludedCategoryIds]);
+
+  // const soldProducts = useMemo(() => {
+  //   const productMap = new Map<
+  //     number,
+  //     {
+  //       id: number;
+  //       name: string;
+  //       quantity: number;
+  //     }
+  //   >();
+
+  //   filteredSales.forEach((sale) => {
+  //     sale.detail?.forEach((detail) => {
+  //       const productId = detail.productId;
+
+  //       if (!productId) return;
+
+  //       const product = products.find(
+  //         (item) => item.id === productId
+  //       );
+
+  //       if (!product) return;
+
+  //       const current = productMap.get(productId);
+
+  //       if (current) {
+  //         current.quantity += detail.quantity ?? 1;
+  //       } else {
+  //         productMap.set(productId, {
+  //           id: productId,
+  //           name: product.name,
+  //           quantity: detail.quantity ?? 1,
+  //         });
+  //       }
+  //     });
+  //   });
+
+  //   return Array.from(productMap.values()).sort(
+  //     (a, b) => b.quantity - a.quantity
+  //   );
+  // }, [filteredSales, products]);
 
   useEffect(() => {
     dispatch(setToggleCartFalse());
@@ -276,7 +413,7 @@ export default function SalesPage() {
         title="Control De Ventas"
         subtitle="Gestiona y audita las transacciones del sistema"
         action={
-          <Button onClick={loadSales} variant="outline" size="sm">
+          <Button onClick={() => loadSales(startDate, endDate)} variant="outline" size="sm">
             Actualizar Datos
           </Button>
         }
@@ -371,8 +508,6 @@ export default function SalesPage() {
                     </div>
                   </div>
 
-
-
                   {/* COLUMNA CENTRAL - Productos vendidos */}
                   <div className="flex flex-col justify-center min-w-0">
                     <div className="max-h-[90px] overflow-y-auto">
@@ -385,17 +520,9 @@ export default function SalesPage() {
               inline-flex
               items-center
               gap-1.5
-              rounded-full
-              bg-white/10
-              border
-              border-white/10
-              px-2
-              py-1
-              hover:bg-white/15
-              transition-colors
             "
                             >
-                              <span className="text-[10px] font-medium truncate max-w-[85px]">
+                              <span className="text-xs font-medium">
                                 {product.name}
                               </span>
                               <span
@@ -408,7 +535,7 @@ export default function SalesPage() {
                 rounded-full
                 bg-[#facc15]
                 px-1
-                text-[9px]
+                text-sm
                 font-black
                 text-[#052A3D]
               "
@@ -529,6 +656,26 @@ export default function SalesPage() {
                 <ButtonGeneric
                   variant="primaryRed"
                   onClick={() => {
+                    setCurrentPage(1);
+
+                    // 1. Actualizar filtros con los valores reales (no "all")
+                    setAppliedFilters({
+                      startDate: startDate,
+                      endDate: endDate,
+                      filterUser: filterUser,
+                      filterPaymentType: filterPaymentType,
+                      filterProduct: filterProduct,
+                    });
+
+                    // 2. Ir a la base de datos con el nuevo rango de fechas
+                    loadSales(startDate, endDate);
+                  }}
+                >
+                  Buscar
+                </ButtonGeneric>
+                {/* <ButtonGeneric
+                  variant="primaryRed"
+                  onClick={() => {
                     setFilterUser("all");
                     setFilterPaymentType("all");
                     setFilterProduct("all");
@@ -543,7 +690,7 @@ export default function SalesPage() {
                   }}
                 >
                   Buscar
-                </ButtonGeneric>
+                </ButtonGeneric> */}
               </div>
             </div>
           </div>
@@ -681,6 +828,13 @@ export default function SalesPage() {
                         <td className="px-6 py-2">
                           <div className="flex justify-center gap-2">
                             <button
+                              onClick={() => handleEditSale(sale)}
+                              className="p-2 text-blue-600 hover:bg-blue-50 rounded-full transition-colors cursor-pointer"
+                              title="Editar"
+                            >
+                              <Pencil size={18} />
+                            </button>
+                            <button
                               onClick={() => {
                                 setSaleToDelete(sale.id);
                                 setAlertOpen(true);
@@ -703,24 +857,6 @@ export default function SalesPage() {
                                     Detalle — Pedido #{sale.orderNumber}
                                   </h3>
                                 </div>
-                                <div className="flex flex-wrap items-center gap-6 text-right">
-                                  <div>
-                                    <p className="text-xs text-gray-400 font-medium">Total</p>
-                                    <span className="font-black text-xl text-[#052A3D]">Bs {sale.total.toLocaleString()}</span>
-                                  </div>
-                                  {(sale.amountPaid ?? 0) > 0 && (
-                                    <div>
-                                      <p className="text-xs text-gray-400 font-medium">Monto Recibido</p>
-                                      <span className="font-bold text-sm text-slate-600 font-mono">Bs {(sale.amountPaid ?? 0).toLocaleString()}</span>
-                                    </div>
-                                  )}
-                                  {(sale.changeReturned ?? 0) > 0 && (
-                                    <div>
-                                      <p className="text-xs text-gray-400 font-medium">Cambio Entregado</p>
-                                      <span className="font-bold text-sm text-slate-600 font-mono">Bs {(sale.changeReturned ?? 0).toLocaleString()}</span>
-                                    </div>
-                                  )}
-                                </div>
                               </div>
 
                               <div className="space-y-3">
@@ -731,7 +867,6 @@ export default function SalesPage() {
                                         <th scope="col" className="w-10 px-2 py-3 text-center"></th>
                                         <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider w-16">Cant.</th>
                                         <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Producto / Descripción</th>
-                                        <th scope="col" className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider w-32">Precio Unit.</th>
                                       </tr>
                                     </thead>
 
@@ -784,9 +919,9 @@ export default function SalesPage() {
                                                     )}
                                                   </div>
                                                 </td>
-                                                <td className="px-4 py-3.5 text-right font-mono text-slate-600 whitespace-nowrap">
+                                                {/* <td className="px-4 py-3.5 text-right font-mono text-slate-600 whitespace-nowrap">
                                                   {isModificado ? "-" : `Bs ${item.price}`}
-                                                </td>
+                                                </td> */}
                                               </tr>
                                               {tieneDesglose && !isModificado && isPromoExpanded && (
                                                 <>
@@ -930,7 +1065,10 @@ export default function SalesPage() {
           <>
             <div
               className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden animate-in fade-in duration-200"
-              onClick={() => dispatch(toggleCartSide())}
+              onClick={() => {
+                dispatch(clearCart());
+                dispatch(toggleCartSide());
+              }}
             />
             <div
               className={cn(
@@ -939,20 +1077,24 @@ export default function SalesPage() {
                 "lg:static lg:h-auto lg:w-auto lg:max-w-none lg:z-0 lg:p-0 lg:shadow-none lg:bg-transparent lg:col-span-1",
               )}
             >
-              <div className="flex items-center justify-between pb-2 mb-2 border-b lg:hidden">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b">
                 <span className="font-bold text-lg text-rest-primary">
-                  Pedido Actual
+                  Panel de Venta
                 </span>
                 <button
-                  onClick={() => dispatch(toggleCartSide())}
-                  className="p-2 rounded-lg bg-muted text-muted-foreground hover:text-foreground"
+                  onClick={() => {
+                    dispatch(clearCart());
+                    dispatch(toggleCartSide());
+                  }}
+                  className="p-2 rounded-lg bg-muted text-muted-foreground hover:text-foreground cursor-pointer"
+                  title="Cerrar panel"
                 >
                   <X size={20} />
                 </button>
               </div>
 
               <div className="h-[calc(100vh-120px)] lg:h-[calc(100vh-170px)] overflow-y-auto border rounded-xl shadow-sm bg-card">
-                <ShoppingCart />
+                <ShoppingCart onSaleCompleted={loadSales} />
               </div>
             </div>
           </>
@@ -967,7 +1109,7 @@ export default function SalesPage() {
         }}
         onConfirm={() => {
           if (saleToDelete !== null) {
-            deleteSale(saleToDelete).then(loadSales);
+            deleteSale(saleToDelete).then(() => loadSales(startDate, endDate));
             setSaleToDelete(null);
             setAlertOpen(false);
           }
