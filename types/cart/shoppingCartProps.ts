@@ -4,4 +4,5 @@ export interface ShoppingCartProps {
     editSale?: Sale | null;
     open?: boolean;
     onClose?: () => void;
-}
+    onSaleCompleted?: () => void;
+}

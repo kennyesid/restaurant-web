@@ -30,6 +30,7 @@ interface SaleModalProps {
   setIsEditMode: React.Dispatch<React.SetStateAction<boolean>>;
   orderType: OrderTypeEnum;
   setOrderType: React.Dispatch<React.SetStateAction<OrderTypeEnum>>;
+  isEditingSale?: boolean;
 }
 
 export function GenericModal({
@@ -52,6 +53,7 @@ export function GenericModal({
   setIsEditMode,
   orderType,
   setOrderType,
+  isEditingSale = false,
 }: SaleModalProps) {
   const dispatch = useAppDispatch();
   const [isNewClient, setIsNewClient] = useState(false);
@@ -162,10 +164,10 @@ export function GenericModal({
       isOpen={isOpen}
       onClose={onClose}
       onConfirm={onConfirm}
-      title="Confirmar Venta"
-      subtitle="Revisa los detalles antes de completar la transacción."
+      title={isEditingSale ? "Actualizar Venta" : "Confirmar Venta"}
+      subtitle={isEditingSale ? "Revisa los cambios antes de actualizar la venta." : "Revisa los detalles antes de completar la transacción."}
       size="4xl"
-      confirmText={isProcessing ? "Procesando..." : "Confirmar"}
+      confirmText={isProcessing ? "Procesando..." : (isEditingSale ? "Actualizar Venta" : "Confirmar")}
       cancelText="Cancelar"
       isProcessing={isProcessing || isEditMode}
     >
@@ -269,7 +271,7 @@ export function GenericModal({
                         </>
                       )}
                     </tr>
-                    {isExpanded &&
+                    {
                       item.cartItemDetail?.map((detail, index) => {
                         const detailKey = `${item.id}-${index}`;
                         const detailExpanded = expandedDetails.includes(detailKey);
@@ -303,28 +305,26 @@ export function GenericModal({
                                 </div>
                               </td>
                             </tr>
-                            {detailExpanded &&
+                            {
                               detail.productDetailProduct?.map((product) => (
-                                <tr
-                                  key={product.id}
-                                  className="bg-gray-50"
-                                >
-                                  <td
-                                    colSpan={isEditMode ? 4 : 3}
-                                    className="pl-20 py-2"
+                                (product.selected &&
+                                  <tr
+                                    key={product.id}
+                                    className="bg-gray-50"
                                   >
-                                    <div className="flex items-center justify-between">
-                                      <div className="flex items-center gap-2">
-                                        <span className="text-green-600">•</span>
-                                        <span>{product.name}</span>
+                                    <td
+                                      colSpan={isEditMode ? 4 : 3}
+                                      className="pl-20 py-2"
+                                    >
+                                      <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                          <span className="text-green-600">•</span>
+                                          <span>{product.name}</span>
+                                        </div>
                                       </div>
-                                      <span className="text-xs text-gray-500">
-                                        Bs {product.price}
-                                      </span>
-                                    </div>
-                                  </td>
-                                </tr>
-                              ))}
+                                    </td>
+                                  </tr>
+                                )))}
                           </Fragment>
                         );
                       })}

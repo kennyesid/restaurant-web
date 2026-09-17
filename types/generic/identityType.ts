@@ -1,0 +1,1 @@
+export type IdentityType = 'CI' | 'NIT' | 'PASAPORTE' | 'OTRO';

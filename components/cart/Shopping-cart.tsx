@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import {
   createSale,
   createSaleCombo,
+  updateSaleCombo,
   obtenerSiguienteOrdenDiariaSupabase,
 } from "@/services/salesService";
 import { toast } from "sonner";
@@ -49,7 +50,7 @@ import { getProductsByMainId } from "@/services/productByProducts";
 import { getOrderTypes } from "@/services/parameter/orderTypeSendService";
 import { configService } from "@/services/configService";
 
-export function ShoppingCart() {
+export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
   const dispatch = useAppDispatch();
 
   const [showSummary, setShowSummary] = useState(false);
@@ -75,15 +76,55 @@ export function ShoppingCart() {
   const [adminPermision, setAdminPermision] = useState<boolean>(false);
   // const [promoRows, setPromoRows] = useState<CartItemDetailDetails[]>([]);
 
-  const { items, paymentType, user } = useAppSelector((state) => ({
+  const {
+    items,
+    paymentType,
+    user,
+    editingSaleId,
+    storedTable,
+    storedOrderType,
+    storedUserCustomerName,
+    storedUserDocument,
+    storedOrderNumber,
+    storedAmountPaid,
+  } = useAppSelector((state) => ({
     items: state.cart.items,
     paymentType: state.cart.paymentType,
     user: state.auth.user,
+    editingSaleId: state.cart.editingSaleId,
+    storedTable: state.cart.table,
+    storedOrderType: state.cart.orderType,
+    storedUserCustomerName: state.cart.userCustomerName,
+    storedUserDocument: state.cart.userDocument,
+    storedOrderNumber: state.cart.orderNumber,
+    storedAmountPaid: state.cart.amountPaid,
   })) as {
     items: CartItem[];
     paymentType: string;
     user: User | null;
+    editingSaleId: number | null;
+    storedTable?: number;
+    storedOrderType?: string;
+    storedUserCustomerName?: string;
+    storedUserDocument?: string;
+    storedOrderNumber?: number;
+    storedAmountPaid?: number;
   };
+
+  useEffect(() => {
+    if (editingSaleId) {
+      if (storedTable) setTable(storedTable);
+      if (storedOrderType) setOrderType(storedOrderType as OrderTypeEnum);
+      if (storedAmountPaid !== undefined && storedAmountPaid > 0) setAmountPaid(storedAmountPaid);
+      if (storedUserCustomerName || storedUserDocument) {
+        setSelectedClient({
+          id: 1,
+          fullName: storedUserCustomerName || "S/N",
+          nit: storedUserDocument || "0",
+        });
+      }
+    }
+  }, [editingSaleId, storedTable, storedOrderType, storedAmountPaid, storedUserCustomerName, storedUserDocument]);
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [needsInvoice, setNeedsInvoice] = useState(false);
@@ -225,37 +266,75 @@ export function ShoppingCart() {
         })
       );
 
-      const numeroOrdenCalculado = await obtenerSiguienteOrdenDiariaSupabase();
+      let response;
+      let orderNumberUsed = 0;
+      let finalSaleData: Sale;
 
-      const newSaleData: Omit<Sale, "id" | "createdAt" | "updatedAt"> = {
-        detail: updatedItems,
-        paymentType: paymentType as PaymentTypeEnum,
-        userId: user?.id || 0,
-        groupId: user?.groupId || 0,
-        userName: user?.fullName,
-        userCustomerId: 1,
-        userCustomerName: selectedClient?.fullName ?? "S/N",
-        userDocument: selectedClient?.nit ?? "0",
-        orderNumber: numeroOrdenCalculado,
-        orderStatus: OrderStatusEnum.ENVIADO,
-        tenantId: 1,
-        state: true,
-        total: total,
-        amountPaid: amountPaid,
-        changeReturned: changeReturned,
-        orderType: orderType as OrderTypeEnum,
-        table: table,
-        salePaid: true,
-        orderStatusName: "ENVIADO"
-      };
-      console.log('SAVE_TO_DATABASE :: ' + JSON.stringify(newSaleData))
-      const response = await createSaleCombo(newSaleData);
+      if (editingSaleId) {
+        orderNumberUsed = storedOrderNumber ?? 0;
+        const updateSaleData: Omit<Sale, "id" | "createdAt" | "updatedAt"> = {
+          detail: updatedItems,
+          paymentType: paymentType as PaymentTypeEnum,
+          userId: user?.id || 0,
+          groupId: user?.groupId || 0,
+          userName: user?.fullName,
+          userCustomerId: selectedClient?.id ?? 1,
+          userCustomerName: selectedClient?.fullName ?? storedUserCustomerName ?? "S/N",
+          userDocument: selectedClient?.nit ?? storedUserDocument ?? "0",
+          orderNumber: orderNumberUsed,
+          orderStatus: OrderStatusEnum.ENVIADO,
+          tenantId: 1,
+          state: true,
+          total: total,
+          amountPaid: amountPaid,
+          changeReturned: changeReturned,
+          orderType: orderType as OrderTypeEnum,
+          table: table,
+          salePaid: true,
+          orderStatusName: "ENVIADO"
+        };
+        console.log('UPDATE_SALE_TO_DATABASE :: ', JSON.stringify(updateSaleData));
+        response = await updateSaleCombo(editingSaleId, updateSaleData);
+        finalSaleData = {
+          ...(response.contenido || updateSaleData),
+          id: editingSaleId,
+        } as Sale;
+      } else {
+        const numeroOrdenCalculado = await obtenerSiguienteOrdenDiariaSupabase();
+        orderNumberUsed = numeroOrdenCalculado;
+
+        const newSaleData: Omit<Sale, "id" | "createdAt" | "updatedAt"> = {
+          detail: updatedItems,
+          paymentType: paymentType as PaymentTypeEnum,
+          userId: user?.id || 0,
+          groupId: user?.groupId || 0,
+          userName: user?.fullName,
+          userCustomerId: 1,
+          userCustomerName: selectedClient?.fullName ?? "S/N",
+          userDocument: selectedClient?.nit ?? "0",
+          orderNumber: numeroOrdenCalculado,
+          orderStatus: OrderStatusEnum.ENVIADO,
+          tenantId: 1,
+          state: true,
+          total: total,
+          amountPaid: amountPaid,
+          changeReturned: changeReturned,
+          orderType: orderType as OrderTypeEnum,
+          table: table,
+          salePaid: true,
+          orderStatusName: "ENVIADO"
+        };
+        console.log('SAVE_TO_DATABASE :: ' + JSON.stringify(newSaleData));
+        response = await createSaleCombo(newSaleData);
+        finalSaleData = newSaleData as Sale;
+      }
+
       const isSuccess = response.codigo >= 200 && response.codigo <= 299;
       const currentToastBody = {
         type: isSuccess ? ToastType.Successfully : ToastType.Fail,
         message: isSuccess ? "Exito" : "Error",
         description: isSuccess
-          ? "Venta realizada satisfactoriamente."
+          ? (editingSaleId ? "Venta actualizada satisfactoriamente." : "Venta realizada satisfactoriamente.")
           : response.mensaje,
         image: null,
       };
@@ -266,7 +345,14 @@ export function ShoppingCart() {
         return;
       }
 
-      setSaleData(newSaleData as Sale);
+      if (editingSaleId) {
+        dispatch(clearCart());
+        setShowSummary(false);
+        onSaleCompleted?.();
+        return;
+      }
+
+      setSaleData(finalSaleData);
       setIsTicketModalOpen(true);
 
       try {
@@ -301,7 +387,7 @@ export function ShoppingCart() {
           userCustomerId: userSendId,
           userName: selectedClient?.fullName ?? "SIN NOMBRE",
           userDocument: selectedClient?.nit ?? "0",
-          orderNumber: numeroOrdenCalculado,
+          orderNumber: orderNumberUsed,
           orderStatus: 1,
           tenantId: 1,
           state: true,
@@ -383,7 +469,7 @@ export function ShoppingCart() {
       productDetailProduct: selectedDishIndex?.productDetailProduct,
       reasonModification: formReason || currentPlate.reasonModification,
       orderTypeSend: selectedOrderTypeSend,
-      completed: true,
+      completed: selectedDishIndex?.productDetailProduct?.some((p: any) => p.selected === true) ?? true,
       selected: true,
     };
     const updatedRows = [...promoRows];
@@ -399,8 +485,11 @@ export function ShoppingCart() {
   const handleSelectProductForDish = (product: ProductDetailProduct) => {
     setSelectedDishIndex((prev: any) => {
       if (!prev) return prev;
+      const targetId = product.productId || product.id;
       const updatedProducts = prev.productDetailProduct.map((p: any) =>
-        p.id === product.id ? { ...p, selected: !p.selected } : p
+        (p.productId === targetId || p.id === targetId)
+          ? { ...p, selected: !p.selected }
+          : p
       );
       return { ...prev, productDetailProduct: updatedProducts };
     });
@@ -439,18 +528,35 @@ export function ShoppingCart() {
       const platesToUse = existingPlates.slice(0, item.quantity);
 
       initialDetails = platesToUse.map((plate) => {
-        const productDetail: ProductDetailProduct[] = (plate.productDetailProduct || []).map((prod: any) => {
-          const fullProduct = productMap.get(prod.id);
-          return {
-            ...(fullProduct || prod),
-            selected: prod.selected ?? false,
-          };
-        });
+        let productDetail: ProductDetailProduct[] = [];
+
+        if (productByProducts.length > 0) {
+          productDetail = productByProducts.map((product) => {
+            const existingMatch = (plate.productDetailProduct || []).find(
+              (prod: any) =>
+                prod.productId === product.id ||
+                prod.id === product.id
+            );
+
+            return {
+              ...product,
+              productId: product.id,
+              groupId: product.groupId ?? 0,
+              selected: existingMatch ? Boolean(existingMatch.selected) : false,
+            };
+          });
+        } else {
+          productDetail = (plate.productDetailProduct || []).map((prod: any) => ({
+            ...prod,
+            productId: prod.productId || prod.id,
+            selected: Boolean(prod.selected),
+          }));
+        }
 
         return {
           ...plate,
           productDetailProduct: productDetail,
-          completed: (productDetail.some(p => p.selected === true)) ? true : false,
+          completed: productDetail.some((p) => p.selected === true),
         };
       });
 
@@ -596,7 +702,16 @@ export function ShoppingCart() {
         <div
           className={`p-4 flex justify-between items-center text-white/80 ${STYLE_INTERNAL.headerModalPrimary} `}
         >
-          <h3 className=" text-lg tracking-wide">Carrito</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-lg tracking-wide">
+              {editingSaleId ? `Editando Venta #${storedOrderNumber || editingSaleId}` : "Carrito"}
+            </h3>
+            {editingSaleId && (
+              <span className="bg-yellow-400 text-[#052A3D] text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
+                Edición
+              </span>
+            )}
+          </div>
           <p className="text-sm tracking-wide">{items.length} artículos</p>
         </div>
         <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gradient-to-b from-[#052A3D]/20 to-transparent">
@@ -614,11 +729,14 @@ export function ShoppingCart() {
                 className="border bg-white border-border rounded-lg p-2"
               >
                 <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3">
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div
+                    onClick={() => handlePromoSelected(item)}
+                    className="flex items-center gap-2 min-w-0 cursor-pointer group"
+                    title="Clic para ver o cambiar opciones de este producto"
+                  >
                     <div
-                      onClick={() => handlePromoSelected(item)}
                       className={`relative h-12 w-12 rounded-md bg-muted overflow-hidden flex-shrink-0 border transition-all ${item
-                        ? "border-rest-yellow ring-2 ring-rest-yellow/20 cursor-pointer hover:opacity-80 scale-105 z-10"
+                        ? "border-rest-yellow ring-2 ring-rest-yellow/20 group-hover:opacity-80 scale-105 z-10"
                         : "border-border"
                         }`}
                     >
@@ -630,15 +748,10 @@ export function ShoppingCart() {
                         priority
                         className="object-cover"
                       />
-                      {/* {item.isPromotion && (
-                        <span className="absolute bottom-0 right-0 bg-rest-yellow text-[8px] text-rest-primary font-black px-1 rounded-tl-sm uppercase tracking-tighter">
-                          OPCION
-                        </span>
-                      )} */}
                     </div>
 
                     <div className="min-w-0">
-                      <p className="font-medium text-sm leading-tight truncate">
+                      <p className="font-medium text-sm leading-tight truncate group-hover:text-blue-600 transition-colors">
                         {item.name}
                       </p>
                       <p className="text-xs text-muted-foreground">
@@ -749,7 +862,7 @@ export function ShoppingCart() {
               onClick={handlePreCheckout}
               disabled={isProcessing || items.length === 0}
             >
-              {isProcessing ? "Procesando..." : "Completar Venta"}
+              {isProcessing ? "Procesando..." : editingSaleId ? "Actualizar Venta" : "Completar Venta"}
             </ButtonGeneric>
 
             {items.length > 0 && (
@@ -759,7 +872,7 @@ export function ShoppingCart() {
                 onClick={() => dispatch(clearCart())}
                 disabled={isProcessing}
               >
-                Limpiar Carrito
+                {editingSaleId ? "Cancelar Edición" : "Limpiar Carrito"}
               </Button>
             )}
           </div>
@@ -1048,6 +1161,7 @@ export function ShoppingCart() {
         setIsEditMode={setIsEditMode}
         orderType={orderType}
         setOrderType={setOrderType}
+        isEditingSale={!!editingSaleId}
       />
       {showTicket && createdSale && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">

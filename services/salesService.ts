@@ -584,6 +584,230 @@ export async function getAllSalesWithDetailsCombo(): Promise<RespuestaGenericaDt
   }
 }
 
+export async function getSalesWithDetailsByDateRange(
+  startDateStr: string,
+  endDateStr: string
+): Promise<RespuestaGenericaDto<Sale[]>> {
+  try {
+    const groupId = configService.getGroupId();
+
+    // const start = new Date(startDateStr);
+    // start.setHours(0, 0, 0, 0);
+
+    // const end = new Date(endDateStr);
+    // end.setHours(23, 59, 59, 999);
+
+    // const { data: sales, error: salesError } = await supabase
+    //   .from("sales")
+    //   .select("*")
+    //   .eq("groupId", groupId)
+    //   .eq("state", true)
+    //   .eq("salePaid", true)
+    //   .gte("createdAt", start.toISOString())
+    //   .lte("createdAt", end.toISOString())
+    //   .order("createdAt", { ascending: false });
+
+    // Si startDateStr = "2026-09-16" y endDateStr = "2026-09-16"
+
+    const startStr = `${startDateStr} 00:00:00`;
+
+    const endDate = new Date(endDateStr);
+    endDate.setDate(endDate.getDate() + 1);
+
+    const nextDayStr = endDate.toISOString().split("T")[0];
+    const endStr = `${nextDayStr} 00:00:00`;
+
+    const { data: sales, error: salesError } = await supabase
+      .from("sales")
+      .select("*")
+      .eq("groupId", groupId)
+      .eq("state", true)
+      .eq("salePaid", true)
+      .gte("createdAt", startStr)
+      .lt("createdAt", endStr)
+      .order("createdAt", { ascending: false });
+
+    if (salesError) throw salesError;
+
+    if (!sales || sales.length === 0) {
+      return responderExito([], "Ventas obtenidas con éxito");
+    }
+
+    const saleIds = sales.map((s) => s.id);
+
+    // 2. FILTRAR DETALLES Y COMBOS ÚNICAMENTE DE LAS VENTAS FILTRADAS
+    const [{ data: comboGroups, error: comboError }, { data: details, error: detailError }] =
+      await Promise.all([
+        supabase
+          .from("sales_detail_group")
+          .select("*")
+          .in("saleId", saleIds),
+        supabase
+          .from("sales_details")
+          .select("*")
+          .in("saleId", saleIds)
+      ]);
+
+    if (comboError) throw comboError;
+    if (detailError) throw detailError;
+
+    // 3. MAPEAR COMBOS Y ESTRUCTURA DE PLATOS
+    const comboMap = new Map<number, any>();
+
+    (comboGroups ?? []).forEach((combo) => {
+      comboMap.set(combo.id, {
+        id: combo.productId,
+        name: combo.name,
+        price: combo.price,
+        imageUrl: "",
+        categoryId: 6,
+        productDetailProduct: [],
+        productId: combo.productId,
+        quantity: combo.quantity,
+        subTotal: combo.subtotal,
+        cartItemDetail: [],
+        sales_detail_group_id: combo.id,
+        saleId: combo.saleId,
+      });
+    });
+
+    (details ?? []).forEach((detail) => {
+      if (!detail.sales_detail_group_id || detail.sales_detail_group_id === 0) return;
+
+      const combo = comboMap.get(detail.sales_detail_group_id);
+      if (!combo) return;
+
+      let plate = combo.cartItemDetail.find(
+        (x: any) => x.id === detail.combosecuencia
+      );
+
+      if (!plate) {
+        plate = {
+          id: detail.combosecuencia,
+          cartItemId: combo.productId,
+          name: `Plato ${detail.combosecuencia}`,
+          price: 0,
+          categoryId: combo.categoryId,
+          productId: combo.productId,
+          quantity: 1,
+          modified: detail.modified,
+          subTotal: 0,
+          modifiedSubtotal: detail.modifiedSubtotal,
+          reasonModification: detail.reasonModification,
+          orderTypeSend: detail.orderTypeSend,
+          imageUrl: "",
+          completed: true,
+          createdAt: detail.createdAt,
+          updatedAt: detail.updatedAt,
+          state: detail.state,
+          productFittings: [],
+          productDetailProduct: [],
+        };
+        combo.cartItemDetail.push(plate);
+      }
+
+      plate.productDetailProduct.push({
+        id: detail.id,
+        categoryId: detail.categoryId,
+        productId: detail.productId,
+        name: detail.name,
+        description: detail.description,
+        legend: detail.legend,
+        price: detail.price,
+        imageUrl: detail.imageUrl,
+        isFeatured: detail.isFeatured,
+        isAvailable: true,
+        state: detail.state,
+        groupId: detail.groupId,
+        code: detail.code,
+        displayOrder: detail.displayOrder,
+        piecesOfChicken: detail.piecesOfChicken,
+        createdAt: detail.createdAt,
+        updatedAt: detail.updatedAt,
+        selected: detail.selected,
+        productFittings: [],
+      });
+    });
+
+    // 4. AGRUPAR DETALLES Y COMBOS POR VENTA
+    const detailsBySale = new Map<number, any[]>();
+    (details ?? []).forEach((detail) => {
+      if (!detailsBySale.has(detail.saleId)) {
+        detailsBySale.set(detail.saleId, []);
+      }
+      detailsBySale.get(detail.saleId)!.push(detail);
+    });
+
+    const combosBySale = new Map<number, any[]>();
+    Array.from(comboMap.values()).forEach((combo) => {
+      if (!combosBySale.has(combo.saleId)) {
+        combosBySale.set(combo.saleId, []);
+      }
+      combosBySale.get(combo.saleId)!.push(combo);
+    });
+
+    // 5. CONSTRUIR RESPUESTA FINAL ESTRUCTURADA
+    const formattedSales: Sale[] = sales.map((sale: Sale) => {
+      const normalProducts = (detailsBySale.get(sale.id) ?? [])
+        .filter((d) => !d.sales_detail_group_id || d.sales_detail_group_id === 0)
+        .map((item: CartItem) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          imageUrl: item.imageUrl,
+          categoryId: item.categoryId,
+          productId: item.productId,
+          quantity: item.quantity,
+          subTotal: item.price * item.quantity,
+          modified: item.modified,
+          modifiedSubtotal: item.modifiedSubtotal,
+          reasonModification: item.reasonModification,
+          productFittings: [],
+          productDetailProduct: [],
+          createdAt: item.createdAt,
+          updatedAt: item.updatedAt,
+          state: item.state,
+        }));
+
+      const combos = combosBySale.get(sale.id) ?? [];
+      const detail = [...combos, ...normalProducts];
+
+      return {
+        id: sale.id,
+        detail,
+        paymentType: sale.paymentType,
+        userId: sale.userId,
+        groupId: sale.groupId,
+        userName: sale.userName,
+        userCustomerId: sale.userCustomerId,
+        userCustomerName: sale.userCustomerName,
+        userDocument: sale.userDocument,
+        orderNumber: sale.orderNumber,
+        orderStatus: sale.orderStatus,
+        tenantId: sale.tenantId,
+        state: sale.state,
+        total: sale.total,
+        amountPaid: sale.amountPaid,
+        changeReturned: sale.changeReturned,
+        orderType: sale.orderType,
+        createdAt: sale.createdAt,
+        updatedAt: sale.updatedAt,
+      } as Sale;
+    });
+
+    return responderExito(formattedSales, "Ventas obtenidas con éxito");
+  } catch (error: any) {
+    console.error("❌ Error en getSalesWithDetailsByDateRange:", {
+      mensaje: error?.message,
+      detalles: error?.details,
+      codigo: error?.code,
+    });
+
+    return responderFalla(
+      `Error al obtener las ventas: ${error?.message || "Error de datos"}`
+    );
+  }
+}
 
 export async function getAllSalesWithDetailsDashboard(): Promise<RespuestaGenericaDto<Sale[]>> {
   try {
@@ -1658,11 +1882,11 @@ export async function updateSaleCombo(
           .from("sales_detail_group")
           .insert({
             saleId,
-            productId: item.productId,
+            productId: item.productId || item.id,
             name: item.name,
             price: item.price,
             quantity: item.quantity,
-            subtotal: item.subTotal
+            subtotal: item.subTotal || (item.price * item.quantity)
           })
           .select()
           .single();
@@ -1691,18 +1915,18 @@ export async function updateSaleCombo(
                   saleId,
                   sales_detail_group_id: saleDetailGroupId,
                   combosecuencia: sequence + 1,
-                  productId: product.productId,
+                  productId: product.productId || product.id,
                   categoryId: product.categoryId,
                   name: product.name,
                   price: product.price,
                   quantity: 1,
-                  modified: plate.modified,
-                  modifiedSubtotal: plate.modifiedSubtotal,
-                  reasonModification: plate.reasonModification,
-                  orderTypeSend: plate.orderTypeSend,
-                  imageUrl: product.imageUrl,
+                  modified: plate.modified ?? false,
+                  modifiedSubtotal: plate.modifiedSubtotal ?? 0,
+                  reasonModification: plate.reasonModification || "",
+                  orderTypeSend: plate.orderTypeSend || "",
+                  imageUrl: product.imageUrl || "",
                   productFittings: [],
-                  selected: product.selected
+                  selected: Boolean(product.selected)
                 })
                 .select()
                 .single();
@@ -1716,16 +1940,16 @@ export async function updateSaleCombo(
               .from("sales_details")
               .insert({
                 saleId,
-                productId: plate.productId,
+                productId: plate.productId || plate.id,
                 categoryId: plate.categoryId,
                 name: plate.name,
                 price: plate.price,
                 quantity: plate.quantity ?? 1,
                 modified: plate.modified ?? false,
-                modifiedSubtotal: plate.modifiedSubtotal,
-                reasonModification: plate.reasonModification,
-                orderTypeSend: plate.orderTypeSend,
-                imageUrl: item.imageUrl,
+                modifiedSubtotal: plate.modifiedSubtotal ?? 0,
+                reasonModification: plate.reasonModification || "",
+                orderTypeSend: plate.orderTypeSend || "",
+                imageUrl: item.imageUrl || "",
                 productFittings: [],
                 padreDetailId: 0,
                 sales_detail_group_id: saleDetailGroupId,
@@ -1755,8 +1979,9 @@ export async function updateSaleCombo(
         .from("sales_details")
         .insert({
           ...cartItemData,
+          productId: item.productId || item.id,
           saleId,
-          orderTypeSend: item.orderTypeSend,
+          orderTypeSend: item.orderTypeSend || "",
           selected: true,
           productFittings: []
         })

@@ -119,9 +119,8 @@ const cartSlice = createSlice({
     ) => {
       //  console.log("ACTION:", action.payload)
       const item = state.items.find(
-        x => x.id === action.payload.id
+        x => x.id === action.payload.id || x.productId === action.payload.id
       );
-      // console.log("ITEM ENCONTRADO:", item);
       if (item) {
         item.cartItemDetail = action.payload.cartItemDetail;
       }
