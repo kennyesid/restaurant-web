@@ -4,6 +4,7 @@ import { ProductFittingsService } from "./productFittingsService"; // Ajusta la 
 import { DateUtils } from "@/utils/date-utils";
 import { configService } from "./configService";
 import { OrderStatusEnum } from "@/types/enum/orderStatusEnum";
+import { table } from "console";
 
 const responderExito = <T>(
   contenido: T,
@@ -764,6 +765,7 @@ export async function getSalesWithDetailsByDateRange(
           reasonModification: item.reasonModification,
           productFittings: [],
           productDetailProduct: [],
+          table: sale.table,
           createdAt: item.createdAt,
           updatedAt: item.updatedAt,
           state: item.state,
@@ -784,12 +786,14 @@ export async function getSalesWithDetailsByDateRange(
         userDocument: sale.userDocument,
         orderNumber: sale.orderNumber,
         orderStatus: sale.orderStatus,
+
         tenantId: sale.tenantId,
         state: sale.state,
         total: sale.total,
         amountPaid: sale.amountPaid,
         changeReturned: sale.changeReturned,
         orderType: sale.orderType,
+        table: sale.table,
         createdAt: sale.createdAt,
         updatedAt: sale.updatedAt,
       } as Sale;

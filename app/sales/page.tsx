@@ -702,6 +702,7 @@ export default function SalesPage() {
                   <tr>
                     <th className="px-4 py-3"></th>
                     <th className="px-6 py-3 font-semibold">Pedido</th>
+                    <th className="px-6 py-3 font-semibold">Mesa</th>
                     <th className="px-6 py-3 font-semibold">Fecha y Hora</th>
                     <th className="px-6 py-3 font-semibold">Cliente</th>
                     <th className="px-6 py-3 font-semibold">Tipo Orden</th>
@@ -736,6 +737,13 @@ export default function SalesPage() {
                             {/* <span className="text-[10px] text-muted-foreground font-mono">
                           ID Venta: {sale.id}
                         </span> */}
+                          </div>
+                        </td>
+                        <td className="px-6 py-2">
+                          <div className="flex flex-col">
+                            <span className="font-bold text-[#052A3D]">
+                              {sale.table}
+                            </span>
                           </div>
                         </td>
                         <td className="px-6 py-2">

@@ -74,6 +74,7 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
   const [promoRows, setPromoRows] = useState<CartItemDetail[]>([]);
   const [table, setTable] = useState<number>(1);
   const [adminPermision, setAdminPermision] = useState<boolean>(false);
+  // const [tableNumber, setTableNumber] = useState<number>(1);
   // const [promoRows, setPromoRows] = useState<CartItemDetailDetails[]>([]);
 
   const {
@@ -181,7 +182,6 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
     }
     setIsProcessing(true);
     try {
-      // console.log("carrito", JSON.stringify(items));
       if (selectedClient) {
         if (selectedClient.id === 0) {
           const selectedClientResponse = await createUser({
@@ -1162,6 +1162,8 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
         orderType={orderType}
         setOrderType={setOrderType}
         isEditingSale={!!editingSaleId}
+        tableNumber={table}
+        setTableNumber={setTable}
       />
       {showTicket && createdSale && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">

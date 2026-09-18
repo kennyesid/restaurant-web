@@ -33,3 +33,8 @@ export type { CashSession, CashSessionStatus } from "@/types/cash/cashSession";
 export type { CashSessionDetail, CashSessionPhase } from "@/types/cash/cashSessionDetail";
 export type { CashMovement, CashMovementType } from "@/types/cash/cashMovement";
 
+export type { Branch } from "@/types/branch/branch";
+export type { Company } from "@/types/company/company";
+export type { TaxRegime } from "@/types/company/company";
+export type { BranchType } from "@/types/branch/branch";
+

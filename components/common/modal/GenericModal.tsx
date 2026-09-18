@@ -31,6 +31,8 @@ interface SaleModalProps {
   orderType: OrderTypeEnum;
   setOrderType: React.Dispatch<React.SetStateAction<OrderTypeEnum>>;
   isEditingSale?: boolean;
+  tableNumber: number;
+  setTableNumber: (value: number) => void;
 }
 
 export function GenericModal({
@@ -54,6 +56,8 @@ export function GenericModal({
   orderType,
   setOrderType,
   isEditingSale = false,
+  tableNumber,
+  setTableNumber
 }: SaleModalProps) {
   const dispatch = useAppDispatch();
   const [isNewClient, setIsNewClient] = useState(false);
@@ -365,6 +369,24 @@ export function GenericModal({
                   Para Llevar
                 </button>
               </div>
+              {orderType === OrderTypeEnum.CONSUMO_LOCAL && (
+                <div className="flex items-center justify-between gap-2 p-2.5 bg-white border border-slate-200 rounded-lg shadow-sm">
+                  <label className="text-xs font-bold text-[#052A3D] uppercase tracking-wider">
+                    Número de Mesa:
+                  </label>
+                  <select
+                    value={tableNumber}
+                    onChange={(e) => setTableNumber(Number(e.target.value))}
+                    className="px-3 py-1 bg-slate-50 border border-slate-300 rounded-md text-sm font-bold text-[#052A3D] outline-none focus:border-[#052A3D] cursor-pointer"
+                  >
+                    {Array.from({ length: 20 }, (_, i) => i + 1).map((num) => (
+                      <option key={num} value={num}>
+                        Mesa {num}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
 
             {/* Datos de Factura */}
