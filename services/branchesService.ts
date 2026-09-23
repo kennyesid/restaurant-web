@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/dataBase/supabaseClient';
 import { configService } from './configService';
-import { Branch } from '@/types';
+import { Branch, CompanyBranch } from '@/types';
 
 const groupId = configService.getGroupId();
 
@@ -94,27 +94,54 @@ function mapBranchToDb(data: Partial<Branch>): Record<string, any> {
     return payload;
 }
 
-export async function getBranches(): Promise<Branch[]> {
+export async function getBranches(): Promise<CompanyBranch[]> {
+    // console.log("groupId: ", groupId);
     const { data, error } = await supabase
         .from('branches')
-        .select('*')
+        .select(`
+      *,
+      company:companies (
+        id,
+        name
+      )
+    `)
         .eq('state', true)
-        .eq('groupId', groupId)
+        // .eq('groupId', groupId)
         .order('id', { ascending: true });
 
     if (error) {
         console.error('Error al obtener sucursales:', error.message);
         throw error;
     }
-    return (data || []).map(mapBranchFromDb);
+
+    return (data || []).map((row: any) => ({
+        ...mapBranchFromDb(row),
+        companyId: row.company?.id ?? row.companyId,
+        companyName: row.company?.name ?? '',
+    }));
 }
+
+// export async function getBranches(): Promise<Branch[]> {
+//     const { data, error } = await supabase
+//         .from('branches')
+//         .select('*')
+//         .eq('state', true)
+//         .eq('groupId', groupId)
+//         .order('id', { ascending: true });
+
+//     if (error) {
+//         console.error('Error al obtener sucursales:', error.message);
+//         throw error;
+//     }
+//     return (data || []).map(mapBranchFromDb);
+// }
 
 export async function getBranchById(id: number): Promise<Branch | null> {
     const { data, error } = await supabase
         .from('branches')
         .select('*')
         .eq('id', id)
-        .eq('groupId', groupId)
+        // .eq('groupId', groupId)
         .single();
 
     if (error) {
@@ -153,7 +180,7 @@ export async function updateBranch(
         .from('branches')
         .update(payload)
         .eq('id', id)
-        .eq('groupId', groupId)
+        // .eq('groupId', groupId)
         .select()
         .single();
 
@@ -168,8 +195,8 @@ export async function deleteBranch(id: number): Promise<boolean> {
     const { error } = await supabase
         .from('branches')
         .update({ state: false, updatedAt: new Date().toISOString() })
-        .eq('id', id)
-        .eq('groupId', groupId);
+        .eq('id', id);
+    // .eq('groupId', groupId);
 
     if (error) {
         console.error('Error al eliminar sucursal:', error.message);

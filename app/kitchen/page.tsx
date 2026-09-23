@@ -317,10 +317,10 @@ export default function KitchenPage() {
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`text-3xl font-black tracking-tight ${isTable ? "text-white" : "text-slate-950"
+                        className={`text-lg font-black tracking-tight ${isTable ? "text-white" : "text-slate-950"
                           }`}
                       >
-                        #{sale.orderNumber}
+                        N°: {sale.orderNumber}
                       </span>
                       <span className="font-bold">{sale.userCustomerName || ""}</span>
                       <span
@@ -333,7 +333,14 @@ export default function KitchenPage() {
                       </span>
                     </div>
 
-                    {/* Time Counter Badge */}
+                    {isTable && (
+                      <span
+                        className={`text-2xl font-black tracking-tight ${isTable ? "text-white" : "text-slate-950"
+                          }`}
+                      >
+                        Mesa {sale.table}
+                      </span>
+                    )}
                     <div
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-xs ${isTable
                         ? "bg-slate-900/80 text-sky-200 border-slate-700"
@@ -490,9 +497,9 @@ export default function KitchenPage() {
                       {transformKitchenPreparation([sale]).map((group, index) => (
                         <div
                           key={index}
-                          className={`rounded-xl border p-3 shadow-xs ${isTable
-                            ? "bg-slate-900/60 border-slate-700/60 text-white"
-                            : "bg-slate-50 border-slate-200 text-slate-900"
+                          className={`rounded-xl border-2 p-3 shadow-xs ${isTable
+                            ? "bg-slate-900/60 border-sky-400 text-white"
+                            : "bg-slate-50 border-slate-400 text-slate-900"
                             }`}
                         >
                           <div
@@ -504,7 +511,7 @@ export default function KitchenPage() {
                               onlyreason.reasonModification && (
                                 <span
                                   key={onlyreason.reasonModification ?? null}
-                                  className={`text-lg font-bold italic ${isTable ? "text-slate-400" : "text-slate-800"
+                                  className={`text-lg font-bold italic ${isTable ? "text-slate-100" : "text-slate-800"
                                     }`}
                                 >
                                   {` - ${onlyreason.reasonModification ?? null}`}

@@ -1,0 +1,1 @@
+export type BranchType = 'PRINCIPAL' | 'SUCURSAL' | 'KIOSCO' | 'DELIVERY';

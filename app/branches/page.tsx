@@ -19,7 +19,7 @@ import {
     RotateCcw,
     CreditCard
 } from "lucide-react";
-import { Branch, BranchType, ToastType } from "@/types";
+import { Branch, BranchType, CompanyBranch, ToastType } from "@/types";
 import {
     getBranches,
     createBranch,
@@ -112,7 +112,7 @@ const defaultFormData: BranchFormData = {
 };
 
 export default function BranchesPage() {
-    const [branchList, setBranchList] = useState<Branch[]>([]);
+    const [branchList, setBranchList] = useState<CompanyBranch[]>([]);
     const [loading, setLoading] = useState(true);
 
     // Filtros
@@ -418,6 +418,14 @@ export default function BranchesPage() {
     // Columnas de la tabla
     const columns: Column<Branch>[] = [
         {
+            header: "Empresa",
+            accessor: (item) => (
+                <span className="font-mono font-bold text-xs text-slate-800 px-2 py-1 ">
+                    {item.company?.name}
+                </span>
+            ),
+        },
+        {
             header: "Código",
             accessor: (item) => (
                 <span className="font-mono font-bold text-xs bg-slate-100 text-slate-800 px-2 py-1 rounded border border-slate-200">
@@ -455,9 +463,8 @@ export default function BranchesPage() {
                 };
                 return (
                     <span
-                        className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
-                            badgeColors[type] || "bg-slate-50 text-slate-700 border-slate-200"
-                        }`}
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeColors[type] || "bg-slate-50 text-slate-700 border-slate-200"
+                            }`}
                     >
                         {type}
                     </span>
@@ -509,9 +516,8 @@ export default function BranchesPage() {
             header: "Estado",
             accessor: (item) => (
                 <span
-                    className={`px-2 py-0.5 rounded text-xs font-semibold ${
-                        item.state ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
-                    }`}
+                    className={`px-2 py-0.5 rounded text-xs font-semibold ${item.state ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                        }`}
                 >
                     {item.state ? "Activo" : "Inactivo"}
                 </span>
@@ -723,33 +729,30 @@ export default function BranchesPage() {
                         <button
                             type="button"
                             onClick={() => setActiveTab("general")}
-                            className={`pb-2 px-3 text-xs font-bold uppercase transition border-b-2 flex items-center gap-1.5 ${
-                                activeTab === "general"
-                                    ? "border-[#D12B2B] text-[#D12B2B]"
-                                    : "border-transparent text-gray-500 hover:text-gray-700"
-                            }`}
+                            className={`pb-2 px-3 text-xs font-bold uppercase transition border-b-2 flex items-center gap-1.5 ${activeTab === "general"
+                                ? "border-[#D12B2B] text-[#D12B2B]"
+                                : "border-transparent text-gray-500 hover:text-gray-700"
+                                }`}
                         >
                             <Store size={14} /> General y Ubicación
                         </button>
                         <button
                             type="button"
                             onClick={() => setActiveTab("contact")}
-                            className={`pb-2 px-3 text-xs font-bold uppercase transition border-b-2 flex items-center gap-1.5 ${
-                                activeTab === "contact"
-                                    ? "border-[#D12B2B] text-[#D12B2B]"
-                                    : "border-transparent text-gray-500 hover:text-gray-700"
-                            }`}
+                            className={`pb-2 px-3 text-xs font-bold uppercase transition border-b-2 flex items-center gap-1.5 ${activeTab === "contact"
+                                ? "border-[#D12B2B] text-[#D12B2B]"
+                                : "border-transparent text-gray-500 hover:text-gray-700"
+                                }`}
                         >
                             <User size={14} /> Contacto y Horarios
                         </button>
                         <button
                             type="button"
                             onClick={() => setActiveTab("billing")}
-                            className={`pb-2 px-3 text-xs font-bold uppercase transition border-b-2 flex items-center gap-1.5 ${
-                                activeTab === "billing"
-                                    ? "border-[#D12B2B] text-[#D12B2B]"
-                                    : "border-transparent text-gray-500 hover:text-gray-700"
-                            }`}
+                            className={`pb-2 px-3 text-xs font-bold uppercase transition border-b-2 flex items-center gap-1.5 ${activeTab === "billing"
+                                ? "border-[#D12B2B] text-[#D12B2B]"
+                                : "border-transparent text-gray-500 hover:text-gray-700"
+                                }`}
                         >
                             <CreditCard size={14} /> Facturación y QR
                         </button>

@@ -786,7 +786,6 @@ export async function getSalesWithDetailsByDateRange(
         userDocument: sale.userDocument,
         orderNumber: sale.orderNumber,
         orderStatus: sale.orderStatus,
-
         tenantId: sale.tenantId,
         state: sale.state,
         total: sale.total,
@@ -1239,13 +1238,14 @@ export async function getAllSalesWithDetailsComboChef(): Promise<RespuestaGeneri
         total: sale.total,
         amountPaid: sale.amountPaid,
         changeReturned: sale.changeReturned,
+        table: sale.table,
         orderType: sale.orderType,
         createdAt: sale.createdAt,
         updatedAt: sale.updatedAt
       } as Sale;
     });
 
-    console.log("formattedSales", JSON.stringify(formattedSales));
+    // console.log("formattedSales", JSON.stringify(formattedSales));
 
     return responderExito(
       formattedSales,

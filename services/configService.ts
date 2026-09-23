@@ -3,11 +3,11 @@ import { ParameterEntity } from "./parameterService";
 // lib/configService.ts
 class ConfigService {
   private static instance: ConfigService;
-  private _groupId: number = 1; 
+  private _groupId: number = 0;
   private _parameters: ParameterEntity[] = []; // ← Nuevo: almacena la lista completa
-  private _parametersMap: Map<string, ParameterEntity> = new Map(); 
+  private _parametersMap: Map<string, ParameterEntity> = new Map();
 
-  private constructor() {}
+  private constructor() { }
 
   public static getInstance(): ConfigService {
     if (!ConfigService.instance) {
@@ -25,7 +25,7 @@ class ConfigService {
   }
 
   public clearGroupId() {
-    this._groupId = 0; 
+    this._groupId = 0;
   }
 
   /**

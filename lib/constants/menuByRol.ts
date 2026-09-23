@@ -13,6 +13,7 @@ import {
   File,
   Wallet,
   Store,
+  Building2,
 } from "lucide-react";
 
 export type MenuItem = {
@@ -38,10 +39,11 @@ export const MENU_BY_ROL: Record<RoleType, MenuConfig> = {
       // lucide lucide-chef-hat
     ],
     second: [
+      { label: "Empresas", icon: Building2, href: "/companies" },
+      { label: "Sucursales", icon: Store, href: "/branches" },
       { label: "Ingredientes", icon: Package, href: "/ingredient" },
       { label: "Gastos", icon: Package, href: "/inventory" },
       { label: "Caja Chica", icon: Wallet, href: "/cash" },
-      { label: "Sucursales", icon: Store, href: "/branches" },
       { label: "Usuarios", icon: Users, href: "/admin/users" },
       // { label: "Categorías", icon: Tag, href: "/dashboard/admin/categories" },
       // { label: "Promociones", icon: Gift, href: "/dashboard/admin/promotions" },

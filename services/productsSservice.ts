@@ -1,9 +1,11 @@
 import { DatabaseService, uploadImageToSupabase } from '@/lib/dataBase/databaseService';
 import { Product, ProductIngredientDetail, ProductDetailProduct } from '@/types';
+import { configService } from './configService';
 
-const productService = new DatabaseService<Product>('products');
-const ingredientService = new DatabaseService<ProductIngredientDetail>('product_ingredient_details');
-const detailProductService = new DatabaseService<ProductDetailProduct>('product_detail_products');
+const groupId = configService.getGroupId();
+const productService = new DatabaseService<Product>('products', groupId, true);
+const ingredientService = new DatabaseService<ProductIngredientDetail>('product_ingredient_details', groupId, true);
+const detailProductService = new DatabaseService<ProductDetailProduct>('product_detail_products', groupId, true);
 
 // ========================================================
 // PRODUCT SERVICES

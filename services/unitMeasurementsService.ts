@@ -1,9 +1,11 @@
 import { DatabaseService } from '@/lib/dataBase/databaseService';
 import { UnitMeasurement } from '@/types';
+import { configService } from './configService';
 
 // The unit_measurements table uses camelCase columns (e.g. groupId),
 // so we initialize DatabaseService with hasGroupId = true and default group 1.
-const unitMeasurementService = new DatabaseService<UnitMeasurement>('unit_measurements', 1, false);
+const groupId = configService.getGroupId();
+const unitMeasurementService = new DatabaseService<UnitMeasurement>('unit_measurements', groupId, false);
 
 /**
  * Obtener todas las unidades de medida activas

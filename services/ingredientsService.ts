@@ -3,7 +3,7 @@ import { Ingredient } from '@/types'; // Asegúrate de exportar la interfaz desd
 import { getIngredientCategories } from './ingredientCategoriesService';
 
 // 1. Inicializamos el servicio único apuntando a la tabla 'ingredients'
-const ingredientService = new DatabaseService<Ingredient>('ingredients');
+const ingredientService = new DatabaseService<Ingredient>('ingredients', 0, false);
 
 // ========================================================
 // INGREDIENT SERVICES
@@ -20,9 +20,9 @@ export async function getIngredients(): Promise<Ingredient[]> {
     ]);
 
     // 👇 LOGS PARA DEPURAR
-    console.log('📋 Cantidad de categorías:', categories.length);
-    console.log('📋 Primera categoría:', categories[0]);
-    console.log('📋 Todas las categorías:', JSON.stringify(categories, null, 2));
+    // console.log('📋 Cantidad de categorías:', categories.length);
+    // console.log('📋 Primera categoría:', categories[0]);
+    // console.log('📋 Todas las categorías:', JSON.stringify(categories, null, 2));
 
     const categoryMap = new Map<number, string>();
     categories.forEach(cat => {
@@ -34,10 +34,10 @@ export async function getIngredients(): Promise<Ingredient[]> {
     const enrichedIngredients = ingredients.map(ing => {
       const catId = ing.ingredientCategoriesId;
       const catName = categoryMap.get(catId) || 'Sin categoría';
-      
+
       // 👇 LOG PARA CADA INGREDIENTE
-      console.log(`🆔 Ing ${ing.id} - catId: ${catId} -> ${catName}`);
-      
+      // console.log(`🆔 Ing ${ing.id} - catId: ${catId} -> ${catName}`);
+
       return {
         ...ing,
         categoryName: catName

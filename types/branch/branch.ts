@@ -1,8 +1,7 @@
 // types/branch/branch.ts
 
 import type { Company } from '@/types/company/company';
-
-export type BranchType = 'PRINCIPAL' | 'SUCURSAL' | 'KIOSCO' | 'DELIVERY';
+import { BranchType } from './branchType';
 
 export interface Branch {
     id: number;

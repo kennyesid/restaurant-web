@@ -36,5 +36,7 @@ export type { CashMovement, CashMovementType } from "@/types/cash/cashMovement";
 export type { Branch } from "@/types/branch/branch";
 export type { Company } from "@/types/company/company";
 export type { TaxRegime } from "@/types/company/company";
-export type { BranchType } from "@/types/branch/branch";
+// export type { BranchType } from "@/types/branch/branch";
+export type { BranchType } from "@/types/branch/branchType";
+export type { CompanyBranch } from "@/types/branch/companyBranch";
 

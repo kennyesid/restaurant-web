@@ -1,4 +1,5 @@
 import { DatabaseService } from "@/lib/dataBase/databaseService"; // Ajusta la ruta a tu clase base
+import { configService } from "./configService";
 
 // 💡 Definimos la interfaz exacta según tu esquema de PostgreSQL
 export interface ParameterEntity {
@@ -20,7 +21,8 @@ export class ParameterService {
 
   constructor() {
     // Inicializamos el servicio genérico apuntando estrictamente a la tabla 'parameters'
-    this.databaseService = new DatabaseService<ParameterEntity>("parameters");
+    const groupId = configService.getGroupId();
+    this.databaseService = new DatabaseService<ParameterEntity>("parameters", groupId, true);
   }
 
   /**

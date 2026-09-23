@@ -1,10 +1,12 @@
 import { DatabaseService } from '@/lib/dataBase/databaseService';
 import { Inventory } from '@/types';
+import { configService } from './configService';
 
+const groupId = configService.getGroupId();
 // Initializing DatabaseService for 'inventory' table.
 // hasGroupId is false because the table columns are all lowercase, 
 // so we manually handle 'groupid' to avoid column name camelCase mismatch.
-const inventoryService = new DatabaseService<Inventory>('inventory', 1, false);
+const inventoryService = new DatabaseService<Inventory>('inventory', groupId, false);
 
 /**
  * Obtener todos los registros del inventario (filtrado por groupid = 1)
