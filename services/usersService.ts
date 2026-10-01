@@ -7,7 +7,7 @@ import { configService } from './configService';
 // ========================================================
 // INSTANCIAS DE DatabaseService
 // ========================================================
-const groupId = configService.getGroupId(); 
+const groupId = configService.getGroupId();
 const userService = new DatabaseService<User>('users', groupId, true);
 const roleService = new DatabaseService<Role>('roles', groupId, false);
 
