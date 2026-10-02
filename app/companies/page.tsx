@@ -450,9 +450,8 @@ export default function CompaniesPage() {
                 };
                 return (
                     <span
-                        className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
-                            badgeColors[regime] || "bg-slate-50 text-slate-700 border-slate-200"
-                        }`}
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeColors[regime] || "bg-slate-50 text-slate-700 border-slate-200"
+                            }`}
                     >
                         {regime}
                     </span>
@@ -499,9 +498,8 @@ export default function CompaniesPage() {
             header: "Estado",
             accessor: (item) => (
                 <span
-                    className={`px-2 py-0.5 rounded text-xs font-semibold ${
-                        item.state ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
-                    }`}
+                    className={`px-2 py-0.5 rounded text-xs font-semibold ${item.state ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                        }`}
                 >
                     {item.state ? "Activo" : "Inactivo"}
                 </span>
@@ -713,33 +711,30 @@ export default function CompaniesPage() {
                         <button
                             type="button"
                             onClick={() => setActiveTab("general")}
-                            className={`pb-2 px-3 text-xs font-bold uppercase transition border-b-2 flex items-center gap-1.5 ${
-                                activeTab === "general"
-                                    ? "border-[#D12B2B] text-[#D12B2B]"
-                                    : "border-transparent text-gray-500 hover:text-gray-700"
-                            }`}
+                            className={`pb-2 px-3 text-xs font-bold uppercase transition border-b-2 flex items-center gap-1.5 ${activeTab === "general"
+                                ? "border-[#D12B2B] text-[#D12B2B]"
+                                : "border-transparent text-gray-500 hover:text-gray-700"
+                                }`}
                         >
                             <Building2 size={14} /> General e Identificación
                         </button>
                         <button
                             type="button"
                             onClick={() => setActiveTab("tax")}
-                            className={`pb-2 px-3 text-xs font-bold uppercase transition border-b-2 flex items-center gap-1.5 ${
-                                activeTab === "tax"
-                                    ? "border-[#D12B2B] text-[#D12B2B]"
-                                    : "border-transparent text-gray-500 hover:text-gray-700"
-                            }`}
+                            className={`pb-2 px-3 text-xs font-bold uppercase transition border-b-2 flex items-center gap-1.5 ${activeTab === "tax"
+                                ? "border-[#D12B2B] text-[#D12B2B]"
+                                : "border-transparent text-gray-500 hover:text-gray-700"
+                                }`}
                         >
                             <Landmark size={14} /> Fiscal y Facturación
                         </button>
                         <button
                             type="button"
                             onClick={() => setActiveTab("location")}
-                            className={`pb-2 px-3 text-xs font-bold uppercase transition border-b-2 flex items-center gap-1.5 ${
-                                activeTab === "location"
-                                    ? "border-[#D12B2B] text-[#D12B2B]"
-                                    : "border-transparent text-gray-500 hover:text-gray-700"
-                            }`}
+                            className={`pb-2 px-3 text-xs font-bold uppercase transition border-b-2 flex items-center gap-1.5 ${activeTab === "location"
+                                ? "border-[#D12B2B] text-[#D12B2B]"
+                                : "border-transparent text-gray-500 hover:text-gray-700"
+                                }`}
                         >
                             <MapPin size={14} /> Dirección y Contacto
                         </button>
@@ -848,7 +843,7 @@ export default function CompaniesPage() {
                                     </label>
                                     <input
                                         type="url"
-                                        placeholder="ej. https://ejemplo.com/logo.png"
+                                        placeholder="./images/customer/example.png"
                                         className="w-full px-3 py-2 border border-gray-300 text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
                                         value={formData.logoUrl}
                                         onChange={(e) => setFormData({ ...formData, logoUrl: e.target.value })}

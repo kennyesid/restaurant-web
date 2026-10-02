@@ -3,6 +3,7 @@ import { DatabaseService } from '@/lib/dataBase/databaseService';
 import { User, Role } from '@/types/user/user';
 import { supabase } from '@/lib/dataBase/supabaseClient'; // importamos el cliente para autenticación directa
 import { configService } from './configService';
+import { UserCompany } from '@/types/user/userCompany';
 
 // ========================================================
 // INSTANCIAS DE DatabaseService
@@ -75,20 +76,40 @@ export async function getRoleById(id: number): Promise<Role | null> {
 export async function authenticateUser(
   email: string,
   password: string
-): Promise<User | null> {
+): Promise<UserCompany | null> {
   try {
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('email', email.trim())
-      .eq('password', password.trim())
-      .eq('state', true)
-      .maybeSingle();
+    const { data, error } = await supabase.rpc('authenticate_user', {
+      p_email: email.trim(),
+      p_password: password.trim(),
+    });
 
     if (error) throw error;
-    return data as User | null;
+    if (!data) return null;
+
+    return data as UserCompany;
   } catch (error) {
     console.error('Error en authenticateUser:', error);
     return null;
   }
 }
+
+// export async function authenticateUser(
+//   email: string,
+//   password: string
+// ): Promise<User | null> {
+//   try {
+//     const { data, error } = await supabase
+//       .from('users')
+//       .select('*')
+//       .eq('email', email.trim())
+//       .eq('password', password.trim())
+//       .eq('state', true)
+//       .maybeSingle();
+
+//     if (error) throw error;
+//     return data as User | null;
+//   } catch (error) {
+//     console.error('Error en authenticateUser:', error);
+//     return null;
+//   }
+// }

@@ -62,7 +62,8 @@ export function Sidebar() {
           <div className="flex items-center gap-3">
             <div className="relative w-10 h-10 flex items-center justify-center shadow-lg shadow-yellow-500/20 overflow-hidden shrink-0">
               <Image
-                src="./images/restaurante/logotipo-cocina-yeshua.jpeg"
+                // src="./images/restaurante/logotipo-cocina-yeshua.jpeg"
+                src={configService.getLogoUrl()}
                 alt="Logo YesiD REST"
                 fill
                 sizes="40px"

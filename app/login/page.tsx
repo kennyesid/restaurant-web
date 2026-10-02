@@ -56,6 +56,7 @@ export default function LoginPage() {
 
         if (user?.groupId) {
           configService.setGroupId(user.groupId);
+          configService.setLogoUrl(user.logo_url);
           const responseParameter = await parameterService.obtenerListPorGrupo("ADMIN", user.groupId, "");
           configService.loadParameters(responseParameter);
         } else {

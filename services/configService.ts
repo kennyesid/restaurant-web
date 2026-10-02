@@ -4,6 +4,7 @@ import { ParameterEntity } from "./parameterService";
 class ConfigService {
   private static instance: ConfigService;
   private _groupId: number = 0;
+  private _logoUrl: string = "./images/my_own_company/point_dev_solution.png";
   private _parameters: ParameterEntity[] = []; // ← Nuevo: almacena la lista completa
   private _parametersMap: Map<string, ParameterEntity> = new Map();
 
@@ -26,6 +27,18 @@ class ConfigService {
 
   public clearGroupId() {
     this._groupId = 0;
+  }
+
+  public setLogoUrl(logoUrl: string) {
+    this._logoUrl = logoUrl;
+  }
+
+  public getLogoUrl(): string {
+    return this._logoUrl;
+  }
+
+  public clearLogoUrl() {
+    this._logoUrl = "";
   }
 
   /**

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { Plus, Edit, Trash2, Search, SlidersHorizontal, X } from "lucide-react";
-import { Ingredient, UnitMeasurement, Inventory, RoleType, ToastType } from "@/types";
+import { Ingredient, UnitMeasurement, Inventory, RoleType, ToastType, IngredientCategories } from "@/types";
 import {
     getInventory,
     createInventory,
@@ -30,6 +30,7 @@ import CustomNotification from "@/components/common/toast/CustomNotification";
 import { toast } from "sonner";
 import { DropdownSearchable } from "@/components/common";
 import { DateUtils } from "@/utils/date-utils";
+import { getIngredientCategories } from "@/services/ingredientCategoriesService";
 
 export default function InventoryABM() {
     const { user } = useAppSelector((state) => state.auth);
@@ -72,6 +73,9 @@ export default function InventoryABM() {
     const [alertOpen, setAlertOpen] = useState(false);
     const [itemToDelete, setItemToDelete] = useState<number | null>(null);
 
+    const [categories, setCategories] = useState<IngredientCategories[]>([]);
+    const [selectedCategoryId, setSelectedCategoryId] = useState<number>(0);
+
     const [userPermissions, setUserPermissions] = useState<MenuConfig>(
         MENU_BY_ROL[(user?.role?.toUpperCase() as RoleType) || "VISITOR"],
     );
@@ -100,6 +104,11 @@ export default function InventoryABM() {
 
     useEffect(() => {
         loadData();
+        const loadCategories = async () => {
+            const cats = await getIngredientCategories();
+            setCategories(cats);
+        };
+        loadCategories();
     }, []);
 
     useEffect(() => {
@@ -110,6 +119,17 @@ export default function InventoryABM() {
             setUserPermissions(MENU_BY_ROL["VISITOR"]);
         }
     }, [user]);
+
+    const filteredIngredients = useMemo(() => {
+        // Si no hay categoría seleccionada (0) o "Todos", mostrar todos
+        if (!selectedCategoryId || selectedCategoryId === 0) {
+            return ingredients;
+        }
+        // Si hay categoría, filtrar por ingredienteCategoriesId
+        return ingredients.filter(
+            (ing) => Number(ing.ingredientCategoriesId) === selectedCategoryId
+        );
+    }, [ingredients, selectedCategoryId]);
 
     const filteredInventory = useMemo(() => {
         return inventoryList
@@ -150,6 +170,7 @@ export default function InventoryABM() {
     }, [filteredInventory]);
 
     const handleOpenModal = (item?: Inventory) => {
+        setSelectedCategoryId(0);
         if (item) {
             setEditingItem(item);
             setFormData({
@@ -176,6 +197,7 @@ export default function InventoryABM() {
     const handleCloseModal = () => {
         setIsModalOpen(false);
         setEditingItem(null);
+        setSelectedCategoryId(0);
         setFormData(defaultFormState);
     };
 
@@ -526,12 +548,41 @@ export default function InventoryABM() {
                 isProcessing={false}
             >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                    <div>
+                        <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                            Categoría
+                        </label>
+                        <DropdownSearchable
+                            placeholder="-- Todas las categorías --"
+                            value={selectedCategoryId || 0}
+                            onChange={(id) => {
+                                const catId = typeof id === 'number' ? id : parseInt(id as string);
+                                setSelectedCategoryId(catId);
+                                // Opcional: limpiar el ingrediente seleccionado al cambiar de categoría
+                                setFormData((prev) => ({ ...prev, ingredientid: 0 }));
+                            }}
+                            options={[
+                                { id: 0, name: 'Todas las categorías' },
+                                ...categories.map((cat) => ({
+                                    id: cat.id,
+                                    name: cat.name,
+                                })),
+                            ]}
+                        />
+                    </div>
+
                     <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
                             Ingrediente <span className="text-red-500">*</span>
                         </label>
                         <DropdownSearchable
-                            placeholder="-- Seleccionar ingrediente --"
+                            // placeholder="-- Seleccionar ingrediente --"
+                            placeholder={
+                                selectedCategoryId && selectedCategoryId !== 0
+                                    ? `-- Seleccionar de ${categories.find(c => c.id === selectedCategoryId)?.name} --`
+                                    : '-- Seleccionar ingrediente --'
+                            }
                             value={formData.ingredientid || 0}
                             onChange={(id) => {
                                 setFormData({
@@ -539,11 +590,16 @@ export default function InventoryABM() {
                                     ingredientid: typeof id === 'number' ? id : parseInt(id as string)
                                 });
                             }}
-                            options={ingredients.map((ing) => ({
+                            options={filteredIngredients.map((ing) => ({
                                 id: ing.id,
                                 name: ing.name,
                                 price: ing.price,
                             }))}
+                            // options={ingredients.map((ing) => ({
+                            //     id: ing.id,
+                            //     name: ing.name,
+                            //     price: ing.price,
+                            // }))}
                             required={true}
                             error={!formData.ingredientid && isModalOpen}
                         />
@@ -586,10 +642,30 @@ export default function InventoryABM() {
                             step="any"
                             min="0"
                             className="w-full px-3 py-2 border border-gray-300 text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
+                            value={formData.currentstock ?? 0}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                setFormData({
+                                    ...formData,
+                                    currentstock: val === "" ? 0 : parseFloat(val),
+                                });
+                            }}
+                            onFocus={(e) => e.target.select()}
+                        />
+                    </div>
+                    {/* <div>
+                        <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                            Stock
+                        </label>
+                        <input
+                            type="number"
+                            step="any"
+                            min="0"
+                            className="w-full px-3 py-2 border border-gray-300 text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
                             value={formData.currentstock || ""}
                             onChange={(e) => setFormData({ ...formData, currentstock: parseFloat(e.target.value) || 0 })}
                         />
-                    </div>
+                    </div> */}
                     <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
                             Costo (Bs) <span className="text-red-500">*</span>
@@ -613,10 +689,30 @@ export default function InventoryABM() {
                             step="any"
                             min="0"
                             className="w-full px-3 py-2 border border-gray-300 text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
+                            value={formData.quantity ?? 0}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                setFormData({
+                                    ...formData,
+                                    quantity: val === "" ? 0 : parseFloat(val),
+                                });
+                            }}
+                            onFocus={(e) => e.target.select()}
+                        />
+                    </div>
+                    {/* <div>
+                        <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                            Cantidad por empaque / lote
+                        </label>
+                        <input
+                            type="number"
+                            step="any"
+                            min="0"
+                            className="w-full px-3 py-2 border border-gray-300 text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
                             value={formData.quantity || ""}
                             onChange={(e) => setFormData({ ...formData, quantity: parseFloat(e.target.value) || 0 })}
                         />
-                    </div>
+                    </div> */}
                     <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
                             Último Precio Compra (Bs)

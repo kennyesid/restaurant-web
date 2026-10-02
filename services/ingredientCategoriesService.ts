@@ -1,11 +1,15 @@
 import { DatabaseService } from '@/lib/dataBase/databaseService';
 import { IngredientCategories } from '@/types';
+import { configService } from './configService';
 
-const ingredientCategoryService = new DatabaseService<IngredientCategories>('ingredientCategories', 0, false);
+const groupId = configService.getGroupId();
+const ingredientCategoryService = new DatabaseService<IngredientCategories>('ingredientCategories', groupId, false);
 
 // ========================================================
 // INGREDIENT CATEGORIES SERVICES
 // ========================================================
+
+
 
 export async function getIngredientCategories(): Promise<IngredientCategories[]> {
   // Obtener todas las categorías, ordenadas por nombre
