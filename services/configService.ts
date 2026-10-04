@@ -19,6 +19,7 @@ class ConfigService {
   private _userId: number = 0;
   private _groupId: number = 0;
   private _logoUrl: string = DEFAULT_LOGO;
+  private _nameCompany: string = "Nombre de la Empresa";
   private _parameters: ParameterEntity[] = [];
   private _parametersMap: Map<string, ParameterEntity> = new Map();
 
@@ -39,6 +40,7 @@ class ConfigService {
     id: number;
     groupId: number;
     logoUrl?: string;
+    nameCompany?: string;
   }): Promise<void> {
     // 1) Setear el userId ANTES de persistir
     this._userId = user.id;
@@ -47,6 +49,7 @@ class ConfigService {
     // 2) Setear los valores en memoria
     this._groupId = user.groupId ?? 0;
     this._logoUrl = user.logoUrl ?? DEFAULT_LOGO;
+    this._nameCompany = user.nameCompany ?? "Nombre de la Empresa";
 
     // 3) Persistir todo de una sola vez
     await this.persist(this.getCurrentFields());

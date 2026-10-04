@@ -768,7 +768,7 @@ export default function CompaniesPage() {
                                     <input
                                         required
                                         type="text"
-                                        placeholder="ej. Yeshua S.R.L."
+                                        placeholder="ej. Empresa S.R.L."
                                         className="w-full px-3 py-2 border border-gray-300 text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
                                         value={formData.legalName}
                                         onChange={(e) => setFormData({ ...formData, legalName: e.target.value })}
@@ -833,7 +833,7 @@ export default function CompaniesPage() {
                                         placeholder="ej. El sabor de casa, en cada plato"
                                         className="w-full px-3 py-2 border border-gray-300 text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
                                         value={formData.slogan}
-                                        onChange={(e) => setFormData({ ...formData, slogan: e.target.value })}
+                                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, slogan: e.target.value })}
                                     />
                                 </div>
 

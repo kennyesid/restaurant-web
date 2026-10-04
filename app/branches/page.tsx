@@ -1067,7 +1067,7 @@ export default function BranchesPage() {
                                         </label>
                                         <input
                                             type="text"
-                                            placeholder="ej. Cocina de Yeshua S.R.L."
+                                            placeholder="ej. Empresa S.R.L."
                                             className="w-full px-3 py-2 border border-gray-300 text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B] bg-white"
                                             value={formData.billingName}
                                             onChange={(e) => setFormData({ ...formData, billingName: e.target.value })}
