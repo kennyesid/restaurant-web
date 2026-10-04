@@ -7,7 +7,7 @@ import { configService } from './configService';
 // ========================================================
 // INSTANCIA DE DatabaseService
 // ========================================================
-const groupId = configService.getGroupId(); 
+const groupId = configService.getGroupId();
 // Pasamos 'products_by_product' como nombre de tabla, tu groupId y true si depende de la sucursal/tenant
 const productsByProductService = new DatabaseService<ProductsByProduct>('products_by_product', groupId, true);
 
@@ -76,7 +76,7 @@ export async function getProductsByMainId(productMainId: number): Promise<Produc
     // 1. Obtener solo las relaciones que le pertenecen a este producto principal
     const allRelations = await productsByProductService.getAll('sortOrder', true);
     const filteredRelations = allRelations.filter(item => item.productMainId === productMainId);
-    
+
     // 2. Extraer los IDs únicos de los productos hijos
     const childrenIds = filteredRelations
       .map(rel => Number(rel.productId))
@@ -105,5 +105,23 @@ export async function getProductsByMainId(productMainId: number): Promise<Produc
   } catch (error) {
     console.error(`Error optimizado en getProductsByMainId para el id principal ${productMainId}:`, error);
     return [];
+  }
+}
+
+export async function deleteProductsByMainId(
+  productMainId: number
+): Promise<void> {
+  const { error } = await supabase
+    .from('products_by_product')
+    .delete()
+    .eq('productMainId', productMainId);
+
+  if (error) {
+    console.error(
+      'Error al eliminar relaciones del producto principal:',
+      error
+    );
+
+    throw error;
   }
 }

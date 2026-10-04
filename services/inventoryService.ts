@@ -6,7 +6,7 @@ const groupId = configService.getGroupId();
 // Initializing DatabaseService for 'inventory' table.
 // hasGroupId is false because the table columns are all lowercase, 
 // so we manually handle 'groupid' to avoid column name camelCase mismatch.
-const inventoryService = new DatabaseService<Inventory>('inventory', groupId, false);
+const inventoryService = new DatabaseService<Inventory>('inventory', groupId, true);
 
 /**
  * Obtener todos los registros del inventario (filtrado por groupid = 1)
@@ -14,10 +14,60 @@ const inventoryService = new DatabaseService<Inventory>('inventory', groupId, fa
 export async function getInventory(): Promise<Inventory[]> {
   try {
     const allInventory = await inventoryService.getAll('id', true);
-    return allInventory.filter(item => item.groupid === 1);
+    return allInventory.filter(item => item.groupId === 1);
   } catch (error) {
     console.error('Error al obtener el inventario:', error);
     throw new Error('No se pudo cargar el inventario');
+  }
+}
+
+// export async function getInventoryByDate(
+//   startDate: string,
+//   endDate: string
+// ): Promise<Inventory[]> {
+//   try {
+//     const allInventory = await inventoryService.getAll('id', true);
+
+//     return allInventory.filter((item) => {
+//       if (item.groupid !== 1 || !item.createdat) {
+//         return false;
+//       }
+
+//       const itemDate = item.createdat.split("T")[0];
+
+//       return itemDate >= startDate && itemDate <= endDate;
+//     });
+//   } catch (error) {
+//     console.error('Error al obtener el inventario por fechas:', error);
+//     throw new Error('No se pudo cargar el inventario');
+//   }
+// }
+
+export async function getInventoryByDate(
+  startDate: string,
+  endDate: string
+): Promise<Inventory[]> {
+
+  try {
+
+    return await inventoryService.getByDateRange(
+      startDate,
+      endDate,
+      'createdAt',
+      'id',
+      false
+    );
+
+  } catch (error) {
+
+    console.error(
+      'Error al obtener el inventario por fechas:',
+      error
+    );
+
+    throw new Error(
+      'No se pudo cargar el inventario'
+    );
   }
 }
 
@@ -37,12 +87,12 @@ export async function getInventoryById(id: number): Promise<Inventory | null> {
  * Crear un nuevo item en el inventario
  */
 export async function createInventory(
-  item: Omit<Inventory, 'id' | 'createdat' | 'updatedat'>
+  item: Omit<Inventory, 'id' | 'createdAt' | 'updatedAt'>
 ): Promise<Inventory> {
   try {
     const newItem = {
       ...item,
-      groupid: item.groupid || 1,
+      groupId: item.groupId || 1,
       state: item.state !== undefined ? item.state : true
     };
     return await inventoryService.create(newItem as any);
@@ -57,7 +107,7 @@ export async function createInventory(
  */
 export async function updateInventory(
   id: number,
-  updates: Partial<Omit<Inventory, 'id' | 'createdat' | 'updatedat'>>
+  updates: Partial<Omit<Inventory, 'id' | 'createdAt' | 'updatedAt'>>
 ): Promise<Inventory | null> {
   try {
     return await inventoryService.update('id', id, updates);

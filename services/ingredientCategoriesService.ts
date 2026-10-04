@@ -3,7 +3,7 @@ import { IngredientCategories } from '@/types';
 import { configService } from './configService';
 
 const groupId = configService.getGroupId();
-const ingredientCategoryService = new DatabaseService<IngredientCategories>('ingredientCategories', groupId, false);
+const ingredientCategoryService = new DatabaseService<IngredientCategories>('ingredientCategories', groupId, true);
 
 // ========================================================
 // INGREDIENT CATEGORIES SERVICES

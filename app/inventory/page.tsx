@@ -8,6 +8,7 @@ import {
     createInventory,
     updateInventory,
     deleteInventory,
+    getInventoryByDate,
 } from "@/services/inventoryService";
 import { getIngredients } from "@/services/ingredientsService";
 import { getUnitMeasurements } from "@/services/unitMeasurementsService";
@@ -38,14 +39,6 @@ export default function InventoryABM() {
     const [ingredients, setIngredients] = useState<Ingredient[]>([]);
     const [unitMeasurements, setUnitMeasurements] = useState<UnitMeasurement[]>([]);
 
-    const today = DateUtils.obtenerTipoFechaBoliviaLocal();
-    const [startDate, setStartDate] = useState(today);
-    const [endDate, setEndDate] = useState(today);
-    const [appliedFilters, setAppliedFilters] = useState({
-        startDate: today,
-        endDate: today,
-    });
-
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedIngredientFilter, setSelectedIngredientFilter] = useState<number>(0);
     const [currentPage, setCurrentPage] = useState(1);
@@ -54,19 +47,27 @@ export default function InventoryABM() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<Inventory | null>(null);
 
+    const today = DateUtils.obtenerTipoFechaBoliviaLocal();
+    const [startDate, setStartDate] = useState(today);
+    const [endDate, setEndDate] = useState(today);
+    const [appliedFilters, setAppliedFilters] = useState({
+        startDate: today,
+        endDate: today,
+    });
+
     const defaultFormState = {
         ingredientid: 0,
         ingredientname: "",
         unitmeasurementid: 0,
         unitmeasurementname: "",
         currentstock: 0,
-        cost: 0,
-        quantity: 0,
+        cost: 1,
+        quantity: 1,
         minstock: null as number | null,
         maxstock: null as number | null,
         lastpurchaseprice: null as number | null,
         state: true,
-        groupid: 1
+        groupId: 1
     };
     const [formData, setFormData] = useState(defaultFormState);
 
@@ -80,25 +81,54 @@ export default function InventoryABM() {
         MENU_BY_ROL[(user?.role?.toUpperCase() as RoleType) || "VISITOR"],
     );
 
-    const loadData = async () => {
+    // const loadData = async () => {
+    //     try {
+    //         const [fetchedInventory, fetchedIngredients, fetchedUnits] = await Promise.all([
+    //             getInventory(),
+    //             getIngredients(),
+    //             getUnitMeasurements(),
+    //         ]);
+    //         setInventoryList(fetchedInventory);
+    //         setIngredients(fetchedIngredients);
+    //         setUnitMeasurements(fetchedUnits);
+    //     } catch (error) {
+    //         console.error("Error loading data:", error);
+    //         const currentToastBody = {
+    //             type: ToastType.Fail,
+    //             message: "Error",
+    //             description: "No se pudieron cargar los datos de inventario",
+    //             image: null,
+    //         };
+    //         toast.custom((t) => <CustomNotification t={t} body={currentToastBody} />);
+    //     }
+    // };
+    const loadData = async (
+        startDateValue: string = appliedFilters.startDate,
+        endDateValue: string = appliedFilters.endDate
+    ) => {
         try {
             const [fetchedInventory, fetchedIngredients, fetchedUnits] = await Promise.all([
-                getInventory(),
+                getInventoryByDate(startDateValue, endDateValue),
                 getIngredients(),
                 getUnitMeasurements(),
             ]);
+
             setInventoryList(fetchedInventory);
             setIngredients(fetchedIngredients);
             setUnitMeasurements(fetchedUnits);
         } catch (error) {
             console.error("Error loading data:", error);
+
             const currentToastBody = {
                 type: ToastType.Fail,
                 message: "Error",
                 description: "No se pudieron cargar los datos de inventario",
                 image: null,
             };
-            toast.custom((t) => <CustomNotification t={t} body={currentToastBody} />);
+
+            toast.custom((t) => (
+                <CustomNotification t={t} body={currentToastBody} />
+            ));
         }
     };
 
@@ -131,23 +161,38 @@ export default function InventoryABM() {
         );
     }, [ingredients, selectedCategoryId]);
 
+    // const filteredInventory = useMemo(() => {
+    //     return inventoryList
+    //         .filter((item) => {
+    //             if (!item.createdat) return false;
+    //             const itemDate = item.createdat.split("T")[0];
+
+    //             const dateMatch =
+    //                 (!appliedFilters.startDate || itemDate >= appliedFilters.startDate) &&
+    //                 (!appliedFilters.endDate || itemDate <= appliedFilters.endDate);
+
+    //             const matchesSearch = item.ingredientname.toLowerCase().includes(searchTerm.toLowerCase());
+    //             const matchesIngredient = selectedIngredientFilter === 0 || item.ingredientid === selectedIngredientFilter;
+
+    //             return dateMatch && matchesSearch && matchesIngredient;
+    //         })
+    //         .sort((a, b) => b.id - a.id);
+    // }, [inventoryList, searchTerm, selectedIngredientFilter, appliedFilters]);
     const filteredInventory = useMemo(() => {
         return inventoryList
             .filter((item) => {
-                if (!item.createdat) return false;
-                const itemDate = item.createdat.split("T")[0];
+                const matchesSearch = item.ingredientname
+                    .toLowerCase()
+                    .includes(searchTerm.toLowerCase());
 
-                const dateMatch =
-                    (!appliedFilters.startDate || itemDate >= appliedFilters.startDate) &&
-                    (!appliedFilters.endDate || itemDate <= appliedFilters.endDate);
+                const matchesIngredient =
+                    selectedIngredientFilter === 0 ||
+                    item.ingredientid === selectedIngredientFilter;
 
-                const matchesSearch = item.ingredientname.toLowerCase().includes(searchTerm.toLowerCase());
-                const matchesIngredient = selectedIngredientFilter === 0 || item.ingredientid === selectedIngredientFilter;
-
-                return dateMatch && matchesSearch && matchesIngredient;
+                return matchesSearch && matchesIngredient;
             })
             .sort((a, b) => b.id - a.id);
-    }, [inventoryList, searchTerm, selectedIngredientFilter, appliedFilters]);
+    }, [inventoryList, searchTerm, selectedIngredientFilter]);
 
     const totalPages = Math.ceil(filteredInventory.length / itemsPerPage);
     const paginatedInventory = useMemo(() => {
@@ -157,8 +202,14 @@ export default function InventoryABM() {
         );
     }, [filteredInventory, currentPage]);
 
+    // const totalCost = useMemo(() => {
+    //     return filteredInventory.reduce((acc, item) => acc + (item.cost * item.currentstock), 0);
+    // }, [filteredInventory]);
     const totalCost = useMemo(() => {
-        return filteredInventory.reduce((acc, item) => acc + (item.cost * item.currentstock), 0);
+        return filteredInventory.reduce(
+            (total, item) => total + Number(item.cost || 0),
+            0
+        );
     }, [filteredInventory]);
 
     const lowStockCount = useMemo(() => {
@@ -185,7 +236,7 @@ export default function InventoryABM() {
                 maxstock: item.maxstock,
                 lastpurchaseprice: item.lastpurchaseprice,
                 state: item.state,
-                groupid: item.groupid || 1
+                groupId: item.groupId || 1
             });
         } else {
             setEditingItem(null);
@@ -245,6 +296,27 @@ export default function InventoryABM() {
         setItemToDelete(id);
         setAlertOpen(true);
     };
+
+    // const filteredIngredientsByDate = useMemo(() => {
+    //     if (!dateRange?.from || !dateRange?.to) return ingredients;
+
+    //     const from = startOfDay(dateRange.from);
+    //     const to = endOfDay(dateRange.to);
+
+    //     return ingredients.filter((ing) => {
+    //         if (!ing.createdAt) return false;
+    //         const created = new Date(ing.createdAt);
+    //         return created >= from && created <= to;
+    //     });
+    // }, [ingredients, dateRange]);
+
+    // const totalCost = useMemo(() => {
+    //     return filteredIngredientsByDate.reduce((sum, item) => {
+    //         const price = Number(item.price) || 0;
+    //         const qty = Number(item.quantity) || 1;
+    //         return sum + (price * qty);
+    //     }, 0);
+    // }, [filteredIngredientsByDate]);
 
     const handleConfirmDelete = () => {
         if (itemToDelete !== null) {
@@ -447,12 +519,18 @@ export default function InventoryABM() {
                         </div>
                         <ButtonGeneric
                             variant="primaryRed"
-                            onClick={() => {
+                            onClick={async () => {
                                 setCurrentPage(1);
+                                // setAppliedFilters({
+                                //     startDate: startDate,
+                                //     endDate: endDate,
+                                // });
                                 setAppliedFilters({
-                                    startDate: startDate,
-                                    endDate: endDate,
+                                    startDate,
+                                    endDate,
                                 });
+
+                                await loadData(startDate, endDate);
                             }}
                         >
                             Buscar
@@ -559,7 +637,6 @@ export default function InventoryABM() {
                             onChange={(id) => {
                                 const catId = typeof id === 'number' ? id : parseInt(id as string);
                                 setSelectedCategoryId(catId);
-                                // Opcional: limpiar el ingrediente seleccionado al cambiar de categoría
                                 setFormData((prev) => ({ ...prev, ingredientid: 0 }));
                             }}
                             options={[
@@ -576,8 +653,7 @@ export default function InventoryABM() {
                         <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
                             Ingrediente <span className="text-red-500">*</span>
                         </label>
-                        <DropdownSearchable
-                            // placeholder="-- Seleccionar ingrediente --"
+                        {/* <DropdownSearchable
                             placeholder={
                                 selectedCategoryId && selectedCategoryId !== 0
                                     ? `-- Seleccionar de ${categories.find(c => c.id === selectedCategoryId)?.name} --`
@@ -595,11 +671,39 @@ export default function InventoryABM() {
                                 name: ing.name,
                                 price: ing.price,
                             }))}
-                            // options={ingredients.map((ing) => ({
-                            //     id: ing.id,
-                            //     name: ing.name,
-                            //     price: ing.price,
-                            // }))}
+                            required={true}
+                            error={!formData.ingredientid && isModalOpen}
+                        /> */}
+
+                        <DropdownSearchable
+                            placeholder={
+                                selectedCategoryId && selectedCategoryId !== 0
+                                    ? `-- Seleccionar de ${categories.find(c => c.id === selectedCategoryId)?.name} --`
+                                    : '-- Seleccionar ingrediente --'
+                            }
+                            value={formData.ingredientid || 0}
+                            onChange={(id) => {
+                                const ingId = typeof id === 'number' ? id : parseInt(id as string);
+
+                                // Buscar el ingrediente seleccionado para obtener su precio
+                                const selectedIngredient = ingredients.find((ing) => ing.id === ingId);
+
+                                // Calcular nuevo costo = precio del ingrediente * cantidad por empaque
+                                const pricePerUnit = selectedIngredient?.price ?? 1;
+                                const qty = formData.quantity ?? 1;
+                                const newCost = pricePerUnit * qty;
+
+                                setFormData({
+                                    ...formData,
+                                    ingredientid: ingId,
+                                    cost: newCost, // 👈 Auto-setear el costo
+                                });
+                            }}
+                            options={filteredIngredients.map((ing) => ({
+                                id: ing.id,
+                                name: ing.name,
+                                price: ing.price,
+                            }))}
                             required={true}
                             error={!formData.ingredientid && isModalOpen}
                         />
@@ -653,19 +757,6 @@ export default function InventoryABM() {
                             onFocus={(e) => e.target.select()}
                         />
                     </div>
-                    {/* <div>
-                        <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-                            Stock
-                        </label>
-                        <input
-                            type="number"
-                            step="any"
-                            min="0"
-                            className="w-full px-3 py-2 border border-gray-300 text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
-                            value={formData.currentstock || ""}
-                            onChange={(e) => setFormData({ ...formData, currentstock: parseFloat(e.target.value) || 0 })}
-                        />
-                    </div> */}
                     <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
                             Costo (Bs) <span className="text-red-500">*</span>
@@ -680,7 +771,7 @@ export default function InventoryABM() {
                             onChange={(e) => setFormData({ ...formData, cost: parseFloat(e.target.value) || 0 })}
                         />
                     </div>
-                    <div>
+                    {/* <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
                             Cantidad por empaque / lote
                         </label>
@@ -699,8 +790,8 @@ export default function InventoryABM() {
                             }}
                             onFocus={(e) => e.target.select()}
                         />
-                    </div>
-                    {/* <div>
+                    </div> */}
+                    <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
                             Cantidad por empaque / lote
                         </label>
@@ -709,10 +800,25 @@ export default function InventoryABM() {
                             step="any"
                             min="0"
                             className="w-full px-3 py-2 border border-gray-300 text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
-                            value={formData.quantity || ""}
-                            onChange={(e) => setFormData({ ...formData, quantity: parseFloat(e.target.value) || 0 })}
+                            value={formData.quantity ?? 1}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                const qty = val === "" ? 1 : parseFloat(val);
+
+                                // Recalcular el costo en base al nuevo quantity
+                                const selectedIngredient = ingredients.find((ing) => ing.id === formData.ingredientid);
+                                const pricePerUnit = selectedIngredient?.price ?? 1;
+                                const newCost = pricePerUnit * qty;
+
+                                setFormData({
+                                    ...formData,
+                                    quantity: qty,
+                                    cost: newCost, // 👈 Recalcular el costo
+                                });
+                            }}
+                            onFocus={(e) => e.target.select()}
                         />
-                    </div> */}
+                    </div>
                     <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
                             Último Precio Compra (Bs)

@@ -1,6 +1,6 @@
 export interface Inventory {
   id: number;
-  groupid: number | null;
+  groupId: number | null;
   ingredientid: number;
   ingredientname: string;
   unitmeasurementid: number;
@@ -11,7 +11,7 @@ export interface Inventory {
   minstock: number | null;
   maxstock: number | null;
   lastpurchaseprice: number | null;
-  updatedat: string;
-  createdat: string;
+  updatedAt: string;
+  createdAt: string;
   state: boolean;
 }

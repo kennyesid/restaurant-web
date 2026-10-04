@@ -21,9 +21,10 @@ import { toast } from "sonner";
 import { ResponsiveModal } from "@/components/common/modal/ResponsiveModal";
 import { uploadImageToSupabase } from "@/lib/dataBase/databaseService";
 import { Trash2, Plus } from "lucide-react";
-import { createProductsByProduct, getProductsByMainId, updateProductsByProduct } from "@/services/productByProducts";
+import { createProductsByProduct, deleteProductsByMainId, getProductsByMainId, updateProductsByProduct } from "@/services/productByProducts";
 import { constructFromSymbol } from "date-fns/constants";
 import PageHeader from "@/components/page/header/PageHeader";
+import { DropdownSearchable } from "@/components/common";
 
 export default function ProductsPage() {
   const dispatch = useAppDispatch();
@@ -84,7 +85,7 @@ export default function ProductsPage() {
       setProducts(productsData);
       setCategories(categoriesData);
 
-      console.log("Data: ", JSON.stringify(productsData));
+      // console.log("Data: ", JSON.stringify(productsData));
 
       const initialFeatured = productsData
         .filter((p) => p.isFeatured)
@@ -308,24 +309,46 @@ export default function ProductsPage() {
         await updateProduct(editingProduct.id, productData);
 
         // 2. Si es Combo (Categoría 6), procesar relaciones de subproductos
+        // if (formData.categoryId === 6) {
+        //   const currentRelations = await getProductsByMainId(editingProduct.id);
+        //   if (currentRelations && currentRelations.length > 0) {
+        //     await Promise.all(currentRelations.map((rel) => updateProductsByProduct(rel.id, { state: false })));
+        //   }
+        //   await Promise.all(
+        //     comboProducts.map((subProduct, index) =>
+        //       createProductsByProduct({
+        //         productMainId: editingProduct.id,
+        //         productId: subProduct.id,
+        //         groupId: formData.groupId || null,
+        //         name: subProduct.name,
+        //         description: subProduct.description || "",
+        //         sortOrder: index + 1,
+        //         state: true
+        //       })
+        //     )
+        //   );
+        // }
         if (formData.categoryId === 6) {
-          const currentRelations = await getProductsByMainId(editingProduct.id);
-          if (currentRelations && currentRelations.length > 0) {
-            await Promise.all(currentRelations.map((rel) => updateProductsByProduct(rel.id, { state: false })));
+
+          // 1. Eliminar TODAS las relaciones actuales del combo
+          await deleteProductsByMainId(editingProduct.id);
+
+          // 2. Crear nuevamente las relaciones actuales
+          if (comboProducts.length > 0) {
+            await Promise.all(
+              comboProducts.map((subProduct, index) =>
+                createProductsByProduct({
+                  productMainId: editingProduct.id,
+                  productId: subProduct.id,
+                  groupId: formData.groupId || null,
+                  name: subProduct.name,
+                  description: subProduct.description || "",
+                  sortOrder: index + 1,
+                  state: true
+                })
+              )
+            );
           }
-          await Promise.all(
-            comboProducts.map((subProduct, index) =>
-              createProductsByProduct({
-                productMainId: editingProduct.id,
-                productId: subProduct.id,
-                groupId: formData.groupId || null,
-                name: subProduct.name,
-                description: subProduct.description || "",
-                sortOrder: index + 1,
-                state: true
-              })
-            )
-          );
         }
         toast.success("Producto actualizado");
       } else {
@@ -554,7 +577,25 @@ export default function ProductsPage() {
                       <label className="text-[11px] font-semibold text-slate-500 block mb-1">
                         Asociar Producto al Combo
                       </label>
-                      <select
+                      <DropdownSearchable
+                        placeholder="Selecciona un producto para agregar..."
+                        value={selectedSubProductId || 0}
+                        onChange={(id) => {
+                          const prodId = typeof id === "number" ? id : parseInt(id as string);
+                          setSelectedSubProductId(prodId);
+                        }}
+                        options={[
+                          { id: 0, name: "Selecciona un producto para agregar..." },
+                          ...products
+                            .filter((p) => p.id !== editingProduct?.id && p.categoryId !== 6)
+                            .sort((a, b) => a.name.localeCompare(b.name, "es", { sensitivity: "base" }))
+                            .map((p) => ({
+                              id: p.id,
+                              name: `${p.name} — (Bs ${p.price.toLocaleString("es-BO")})`,
+                            })),
+                        ]}
+                      />
+                      {/* <select
                         value={selectedSubProductId}
                         onChange={(e) => setSelectedSubProductId(Number(e.target.value))}
                         className="w-full border border-slate-200 rounded-lg h-10 px-3 text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-shadow"
@@ -567,7 +608,7 @@ export default function ProductsPage() {
                               {p.name} — (Bs {p.price.toLocaleString("es-BO")})
                             </option>
                           ))}
-                      </select>
+                      </select> */}
                     </div>
 
                     <ButtonGeneric

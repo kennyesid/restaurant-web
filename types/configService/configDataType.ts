@@ -1,0 +1,1 @@
+export type ConfigDataType = 'string' | 'number' | 'boolean' | 'json';

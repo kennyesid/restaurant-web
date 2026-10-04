@@ -54,13 +54,32 @@ export default function LoginPage() {
         sessionStorage.setItem("username", user.fullName || user.username);
         sessionStorage.setItem("userId", user.id.toString());
 
+        // if (user?.groupId) {
+        //   configService.setGroupId(user.groupId);
+        //   configService.setLogoUrl(user.logo_url);
+        //   const responseParameter = await parameterService.obtenerListPorGrupo("ADMIN", user.groupId, "");
+        //   configService.loadParameters(responseParameter);
+        // } else {
+        //   configService.setGroupId(1);
+        // }
         if (user?.groupId) {
-          configService.setGroupId(user.groupId);
-          configService.setLogoUrl(user.logo_url);
+
+          sessionStorage.setItem("groupId", user.groupId.toString());
+
+          await configService.login({
+            id: user.id,
+            groupId: user.groupId,
+            logoUrl: user.logo_url,
+          });
+
           const responseParameter = await parameterService.obtenerListPorGrupo("ADMIN", user.groupId, "");
           configService.loadParameters(responseParameter);
         } else {
-          configService.setGroupId(1);
+          await configService.login({
+            id: user.id,
+            groupId: 1,
+            logoUrl: user.logo_url,
+          });
         }
 
         dispatch(login(user));

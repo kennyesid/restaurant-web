@@ -27,8 +27,10 @@ export function Sidebar() {
   const pathname = usePathname();
   const cn = (...classes: any[]) => classes.filter(Boolean).join(" ");
   const handleLogout = () => {
+    sessionStorage.removeItem("groupId");
+    configService.clearAll();
     dispatch(logout());
-    configService.clearGroupId();
+    // configService.clearGroupId();
     toast.success("Sesión cerrada correctamente");
     router.push("/login");
   };

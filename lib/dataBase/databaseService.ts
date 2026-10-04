@@ -34,52 +34,53 @@ export class DatabaseService<T> {
     }
     return data as T[];
   }
-  // async getAll(orderBy: keyof T & string = 'id' as keyof T & string, ascending = true): Promise<T[]> {
-  //   const { data, error } = await supabase
-  //     .from(this.tableName)
-  //     .select('*')
-  //     .eq('state', true)
-  //     .eq('groupId', this.groupId)
-  //     .order(orderBy, { ascending });
 
-  //   if (error) {
-  //     console.error(`Error en getAll de la tabla ${this.tableName}:`, error.message);
-  //     throw error;
-  //   }
-  //   return data as T[];
-  // }
+  async getByDateRange(
+    startDate: string,
+    endDate: string,
+    dateColumn: keyof T & string,
+    orderBy: keyof T & string = 'id' as keyof T & string,
+    ascending = false
+  ): Promise<T[]> {
 
-// async getAll(orderBy: keyof T & string = 'id' as keyof T & string, ascending = true): Promise<T[]> {
-//     const { data, error } = await supabase
-//       .from(this.tableName)
-//       .select('*')
-//       .eq('state', true) 
-//       .order(orderBy, { ascending });
+    let query = supabase
+      .from(this.tableName)
+      .select('*')
+      .eq('state', true);
 
+    if (this.hasGroupId) {
+      query = query.eq('groupId', this.groupId);
+    }
 
-//     if (error) {
-//       console.error(`Error en getAll de la tabla ${this.tableName}:`, error.message);
-//       throw error;
-//     }
-//     return data as T[];
-//   }
+    query = query.gte(
+      dateColumn,
+      `${startDate}T00:00:00`
+    );
 
-  // Obtener un solo registro por un campo y valor específico (ej: id, 1)
-// Obtener un solo registro por un campo y valor específico
-// async getByField(column: keyof T & string, value: any): Promise<T | null> {
-//   const { data, error } = await (supabase
-//     .from(this.tableName) as any)
-//     .select('*')
-//     .eq(column as any, value) // 💡 Forzamos 'as any' aquí para calmar el tipado interno de Supabase
-//     .single();
+    const nextDay = new Date(`${endDate}T00:00:00`);
+    nextDay.setDate(nextDay.getDate() + 1);
 
-//   if (error) {
-//     if (error.code === 'PGRST116') return null; // Registro no encontrado
-//     console.error(`Error en getByField en ${this.tableName} [${column}=${value}]:`, error.message);
-//     throw error;
-//   }
-//   return data as T;
-// }
+    query = query.lt(
+      dateColumn,
+      nextDay.toISOString()
+    );
+
+    const { data, error } = await query.order(
+      orderBy,
+      { ascending }
+    );
+
+    if (error) {
+      console.error(
+        `Error en getByDateRange de la tabla ${this.tableName}:`,
+        error.message
+      );
+
+      throw error;
+    }
+
+    return (data ?? []) as T[];
+  }
 
   async getByField(column: keyof T, value: any): Promise<T | null> {
     let query = supabase
@@ -101,7 +102,6 @@ export class DatabaseService<T> {
     return data as T;
   }
 
-  // Crear un nuevo registro
   async create(item: Omit<T, 'id' | 'createdAt' | 'updatedAt'>): Promise<T> {
     const itemToInsert = this.hasGroupId ? { ...item, groupId: this.groupId } : item;
 
@@ -118,7 +118,6 @@ export class DatabaseService<T> {
     return data as T;
   }
 
-  // Actualizar un registro buscando por una columna (ej: id)
   async update(column: keyof T, value: any, updates: Partial<Omit<T, 'id'>>): Promise<T | null> {
     let query = supabase
       .from(this.tableName)
@@ -224,3 +223,4 @@ export async function uploadImageToSupabase(
 
   return publicUrlData.publicUrl;
 }
+

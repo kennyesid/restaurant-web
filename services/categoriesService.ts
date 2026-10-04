@@ -2,11 +2,11 @@ import { DatabaseService } from '@/lib/dataBase/databaseService';
 import { Category } from '@/types';
 import { configService } from './configService';
 
-const groupId = configService.getGroupId(); 
-const categoryService = new DatabaseService<Category>('categories', groupId);
+const groupId = configService.getGroupId();
+const categoryService = new DatabaseService<Category>('categories', groupId, true);
 
 export async function getCategories(): Promise<Category[]> {
-  console.log("hola: " + (await categoryService.getAll('id', true)));
+  // console.log("hola: " + (await categoryService.getAll('id', true)));
   return categoryService.getAll('id', true);
 }
 

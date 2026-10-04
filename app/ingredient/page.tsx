@@ -85,6 +85,8 @@ export default function IngredientsABM() {
             getIngredients(),
             getIngredientCategories(),
         ]);
+        console.log("Ingredientes:", JSON.stringify(fetchedIngredients));
+        console.log("Categorias de ingredientes:", JSON.stringify(fetchedCategories));
         setIngredients(fetchedIngredients);
         setIngredientCategories(fetchedCategories);
     };

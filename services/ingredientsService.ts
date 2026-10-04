@@ -5,7 +5,7 @@ import { configService } from './configService';
 
 // 1. Inicializamos el servicio único apuntando a la tabla 'ingredients'
 const groupId = configService.getGroupId();
-const ingredientService = new DatabaseService<Ingredient>('ingredients', groupId, false);
+const ingredientService = new DatabaseService<Ingredient>('ingredients', groupId, true);
 
 // ========================================================
 // INGREDIENT SERVICES
