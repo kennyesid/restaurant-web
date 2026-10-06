@@ -4,7 +4,7 @@ import { ButtonGeneric } from "@/components/common/button/ButtonGeneric";
 import { ChevronDown, ChevronRight, Save, Search, UserPlus, X } from "lucide-react";
 import { STYLE_INTERNAL } from "@/lib/constants/constantStyle";
 import { storage } from "@/lib/storage";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { OrderTypeEnum } from "@/types/enum/orderTypeEnum";
 import { ResponsiveModal } from "./ResponsiveModal";
 import { useAppDispatch, useAppSelector } from "@/store/store/hooks";
@@ -65,11 +65,24 @@ export function GenericModal({
   const [isLocked, setIsLocked] = useState(false);
   const [expandedItems, setExpandedItems] = useState<number[]>([]);
   const [expandedDetails, setExpandedDetails] = useState<string[]>([]);
+  const [isTableMenuOpen, setIsTableMenuOpen] = useState(false);
+  const tableMenuRef = useRef<HTMLDivElement>(null);
+
   const { paymentType } = useAppSelector((state) => ({
     paymentType: state.cart.paymentType,
   })) as {
     paymentType: string;
   };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (tableMenuRef.current && !tableMenuRef.current.contains(event.target as Node)) {
+        setIsTableMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleSearchClient = (query: string) => {
     if (!query || query.length < 3) {
@@ -342,13 +355,9 @@ export function GenericModal({
         {/* SECCIÓN 2 (DERECHA): Opciones de la Orden, Factura y Pago */}
         <div className="space-y-4">
           <div className="border space-y-4 bg-gray-50/50 p-4 rounded-xl border-slate-100">
-            {/* Tipo de Orden */}
             <div className="space-y-2">
-              {/* <label className="text-xs font-bold text-[#052A3D] uppercase tracking-wider">
-                Tipo de Orden
-              </label> */}
               <div className="grid grid-cols-2 gap-2">
-                <button
+                {/* <button
                   type="button"
                   onClick={() => setOrderType(OrderTypeEnum.CONSUMO_LOCAL)}
                   className={`p-2.5 rounded-lg text-xs font-bold transition-all active:scale-95 cursor-pointer border text-center ${orderType === OrderTypeEnum.CONSUMO_LOCAL
@@ -367,9 +376,79 @@ export function GenericModal({
                     }`}
                 >
                   Para Llevar
+                </button> */}
+                <div className="relative" ref={tableMenuRef}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (orderType === OrderTypeEnum.CONSUMO_LOCAL) {
+                        // Si ya está seleccionado, alternamos la visibilidad del menú de mesas
+                        setIsTableMenuOpen((prev) => !prev);
+                      } else {
+                        // Si no estaba seleccionado, activamos CONSUMO_LOCAL y abrimos el selector
+                        setOrderType(OrderTypeEnum.CONSUMO_LOCAL);
+                        setIsTableMenuOpen(true);
+                      }
+                    }}
+                    className={`w-full p-2.5 rounded-lg text-xs font-bold transition-all active:scale-95 cursor-pointer border flex items-center justify-center gap-2 ${orderType === OrderTypeEnum.CONSUMO_LOCAL
+                      ? "bg-[#052A3D] text-white border-[#052A3D] shadow-sm"
+                      : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                      }`}
+                  >
+                    <span>Para la Mesa</span>
+
+                    {/* Burbuja / Badge con el número de mesa seleccionado */}
+                    {orderType === OrderTypeEnum.CONSUMO_LOCAL && (
+                      <span className="bg-[#facc15] text-rest-primary text-md font-extrabold px-2 py-0.5 rounded-full shadow-inner animate-in fade-in zoom-in duration-150">
+                        {tableNumber || 1}
+                      </span>
+                    )}
+                  </button>
+
+                  {/* Menú Desplegable (Dropdown) de Mesas */}
+                  {orderType === OrderTypeEnum.CONSUMO_LOCAL && isTableMenuOpen && (
+                    <div className="absolute left-0 top-full mt-1.5 w-full bg-white border border-slate-200 rounded-lg shadow-xl z-30 p-2 text-slate-800">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 px-1">
+                        Seleccionar Mesa
+                      </p>
+                      <div className="grid grid-cols-4 gap-1 max-h-40 overflow-y-auto pr-1">
+                        {Array.from({ length: 20 }, (_, i) => i + 1).map((num) => (
+                          <button
+                            key={num}
+                            type="button"
+                            onClick={() => {
+                              setTableNumber(num);
+                              setIsTableMenuOpen(false); // Cierra el selector al elegir
+                            }}
+                            className={`py-1.5 rounded text-xs font-bold transition-colors ${tableNumber === num
+                              ? "bg-[#052A3D] text-white"
+                              : "bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"
+                              }`}
+                          >
+                            {num}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Botón Para Llevar */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrderType(OrderTypeEnum.PARA_LLEVAR);
+                    setIsTableMenuOpen(false);
+                  }}
+                  className={`p-2.5 rounded-lg text-xs font-bold transition-all active:scale-95 cursor-pointer border text-center ${orderType === OrderTypeEnum.PARA_LLEVAR
+                    ? "bg-[#052A3D] text-white border-[#052A3D] shadow-sm"
+                    : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                    }`}
+                >
+                  Para Llevar
                 </button>
               </div>
-              {orderType === OrderTypeEnum.CONSUMO_LOCAL && (
+              {/* {orderType === OrderTypeEnum.CONSUMO_LOCAL && (
                 <div className="flex items-center justify-between gap-2 p-2.5 bg-white border border-slate-200 rounded-lg shadow-sm">
                   <label className="text-xs font-bold text-[#052A3D] uppercase tracking-wider">
                     Número de Mesa:
@@ -386,11 +465,11 @@ export function GenericModal({
                     ))}
                   </select>
                 </div>
-              )}
+              )} */}
             </div>
 
             {/* Datos de Factura */}
-            <div className="p-3 bg-yellow-50/60 border rounded-xl border-yellow-200/70 space-y-3">
+            <div className="p-2 bg-yellow-50/60 border rounded-xl border-yellow-200/70 space-y-3">
               <p className="text-xs font-bold text-yellow-800 uppercase tracking-wide">
                 Datos del Cliente
               </p>
@@ -436,9 +515,6 @@ export function GenericModal({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-rest-primary">
-                Método de Pago
-              </label>
               <div className="grid grid-cols-3 gap-3">
                 {["cash", "qr", "mixed"].map((method) => (
                   <button
@@ -459,8 +535,50 @@ export function GenericModal({
               </div>
             </div>
 
+            {paymentType === "cash" && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1">
+                  <p className="text-xs font-bold text-[#052A3D] uppercase tracking-wide">
+                    Pago en Efectivo y Cambio
+                  </p>
+                  <div className="flex items-center gap-3 text-sm font-bold">
+                    <span className="text-slate-600">
+                      <strong className="text-slate-800">{amountPaid.toFixed(2)}</strong>
+                    </span>
+                    <span className="text-black">-</span>
+                    <span className={changeReturned > 0 ? "text-emerald-600 font-extrabold" : "text-slate-400"}>
+                      <strong className="text-slate-800">{total.toFixed(2)}</strong>
+                    </span>
+                    <span className="text-black">=</span>
+                    <span className={changeReturned > 0 ? "text-emerald-600 font-extrabold text-lg" : "text-slate-400"}>
+                      <strong>{changeReturned > 0 ? changeReturned.toFixed(2) : "0.00"}</strong>
+                    </span>
+                  </div>
+                </div>
+
+                {/* Botones de cortes de billetes */}
+                <div className="grid grid-cols-5 gap-1.5">
+                  {Object.values(BolivianCashCuts)
+                    .filter((v) => typeof v === "number")
+                    .map((cutValue) => (
+                      <button
+                        key={cutValue}
+                        type="button"
+                        onClick={() => setAmountPaid(Number(cutValue))}
+                        className={`p-2 rounded-lg text-xs font-black transition-all active:scale-95 cursor-pointer border text-center ${amountPaid === cutValue
+                          ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+                          }`}
+                      >
+                        Bs {cutValue}
+                      </button>
+                    ))}
+                </div>
+              </div>
+            )}
+
             {/* Pago en Efectivo y Cambio */}
-            <div className="space-y-3">
+            {/* <div className="space-y-3">
               <p className="text-xs font-bold text-[#052A3D] uppercase tracking-wide">
                 Pago en Efectivo y Cambio
               </p>
@@ -499,23 +617,61 @@ export function GenericModal({
                     />
                   </div>
                 </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                <div className="flex flex-col gap-1 items-end text-right">
+                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider w-full text-right">
                     Cambio a Devolver
                   </label>
-                  <div className="relative flex items-center">
-                    <span className="absolute left-0 text-sm font-semibold text-emerald-600 pb-0.5">Bs</span>
+                  <div className="relative flex items-center justify-end w-full">
                     <input
                       type="text"
                       readOnly
-                      value={changeReturned.toFixed(2)}
-                      className={`w-full pl-6 pb-1 bg-transparent outline-none font-black border-b border-transparent text-lg ${changeReturned > 0 ? "text-emerald-600" : "text-slate-400"
+                      value={`${changeReturned.toFixed(2)} Bs`}
+                      className={`w-full pb-1 bg-transparent outline-none font-black border-b border-transparent text-lg text-right ${changeReturned > 0 ? "text-emerald-600" : "text-slate-400"
                         }`}
                     />
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
+
+            {/* <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1">
+                <p className="text-xs font-bold text-[#052A3D] uppercase tracking-wide">
+                  Pago en Efectivo y Cambio
+                </p>
+                <div className="flex items-center gap-3 text-sm font-bold">
+                  <span className="text-slate-600">
+                    <strong className="text-slate-800">{amountPaid.toFixed(2)}</strong>
+                  </span>
+                  <span className="text-black">-</span>
+                  <span className={changeReturned > 0 ? "text-emerald-600 font-extrabold" : "text-slate-400"}>
+                    <strong className="text-slate-800">{total.toFixed(2)}</strong>
+                  </span>
+                  <span className="text-black ">=</span>
+                  <span className={changeReturned > 0 ? "text-emerald-600 font-extrabold text-lg" : "text-slate-400"}>
+                    <strong> {changeReturned > 0 ? changeReturned.toFixed(2) : "0.00"}</strong>
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-5 gap-1.5">
+                {Object.values(BolivianCashCuts)
+                  .filter((v) => typeof v === "number")
+                  .map((cutValue) => (
+                    <button
+                      key={cutValue}
+                      type="button"
+                      onClick={() => setAmountPaid(Number(cutValue))}
+                      className={`p-2 rounded-lg text-xs font-black transition-all active:scale-95 cursor-pointer border text-center ${amountPaid === cutValue
+                        ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+                        }`}
+                    >
+                      Bs {cutValue}
+                    </button>
+                  ))}
+              </div>
+            </div> */}
           </div>
 
           {/* Total a pagar */}

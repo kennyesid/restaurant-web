@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { LogOut, Menu, Settings, ChevronDown } from "lucide-react";
+import { LogOut, Menu, Settings, ChevronDown, ShieldCheck } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/store/hooks";
 import { MENU_BY_ROL, MenuConfig } from "@/lib/constants/menuByRol";
 import { RoleType } from "@/types";
@@ -19,6 +19,7 @@ export function Sidebar() {
 
   const [isOpen, setIsOpen] = useState(true);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [superAdminOpen, setSuperAdminOpen] = useState(false);
 
   const [menuPermissions, setMenuPermissions] = useState<MenuConfig>(
     MENU_BY_ROL[(user?.role?.toUpperCase() as RoleType) || "VISITOR"],
@@ -122,7 +123,7 @@ export function Sidebar() {
           })}
 
           {/* Sección de Administración (Dropdown) */}
-          {user?.role === "ADMIN" && (
+          {(user?.role === "ADMIN" || user?.role === "SUPERADMIN") && (
             <div className="pt-4 mt-2 border-t border-white/5">
               <button
                 onClick={() => setAdminOpen(!adminOpen)}
@@ -165,6 +166,53 @@ export function Sidebar() {
               )}
             </div>
           )}
+
+          {/* Sección de Super Admin (Dropdown) - NUEVO */}
+          {user?.role === "SUPERADMIN" &&
+            menuPermissions.third &&
+            menuPermissions.third.length > 0 && (
+              <div className="pt-2 mt-2 border-t border-white/5">
+                <button
+                  onClick={() => setSuperAdminOpen(!superAdminOpen)}
+                  className="w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-white rounded-xl transition-colors group"
+                >
+                  <ShieldCheck
+                    size={20}
+                    className="group-hover:scale-110 transition-transform duration-300 text-slate-400"
+                  />
+                  <span className="flex-1 text-left text-sm font-medium">
+                    Super Admin
+                  </span>
+                  <ChevronDown
+                    size={16}
+                    className={cn(
+                      "transition-transform duration-300",
+                      superAdminOpen && "rotate-180",
+                    )}
+                  />
+                </button>
+
+                {superAdminOpen && (
+                  <div className="mt-2 space-y-1 pl-6">
+                    {menuPermissions.third.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={cn(
+                          "flex items-center gap-3 px-4 py-2.5 rounded-lg text-xs transition-all",
+                          pathname === item.href
+                            ? "bg-white/10 text-[#FACC15] font-bold border-l-2 border-[#FACC15]"
+                            : "text-slate-500 hover:text-slate-200",
+                        )}
+                      >
+                        <item.icon size={14} />
+                        <span>{item.label}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
         </nav>
 
         {/* Footer / Botón Cerrar Sesión */}

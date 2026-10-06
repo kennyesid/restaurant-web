@@ -1,1 +1,1 @@
-export type RoleType = "ADMIN" | "SALES_MANAGER" | "CHEF" | "VISITOR";
+export type RoleType = "SUPERADMIN" | "ADMIN" | "CASHIER" | "CHEF" | "VISITOR";

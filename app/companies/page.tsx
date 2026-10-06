@@ -17,7 +17,8 @@ import {
     RotateCcw,
     ShieldCheck,
     Tag,
-    Hash
+    Hash,
+    LogOut
 } from "lucide-react";
 import { Company, TaxRegime, ToastType } from "@/types";
 import {
@@ -418,6 +419,51 @@ export default function CompaniesPage() {
         onDelete: (item) => handleDeleteClick(item),
     };
 
+    // LIMPIAR CACHE
+
+    const handleClearCacheAndLogout = async () => {
+        const confirmed = window.confirm(
+            "¿Estás seguro de que deseas cerrar sesión y limpiar todos los datos almacenados del navegador?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            // 1. Limpiar LocalStorage
+            localStorage.clear();
+
+            // 2. Limpiar SessionStorage
+            sessionStorage.clear();
+
+            // 3. Limpiar Cache Storage
+            if ("caches" in window) {
+                const cacheNames = await caches.keys();
+
+                await Promise.all(
+                    cacheNames.map((cacheName) => caches.delete(cacheName))
+                );
+            }
+
+            // 4. Eliminar cookies de la página actual
+            document.cookie.split(";").forEach((cookie) => {
+                const cookieName = cookie.split("=")[0].trim();
+
+                document.cookie = `${cookieName}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/`;
+            });
+
+            // 5. Forzar recarga de la aplicación
+            window.location.href = "/login";
+        } catch (error) {
+            console.error("Error al limpiar caché y cerrar sesión:", error);
+
+            // Como mínimo garantizamos la limpieza de storage
+            localStorage.clear();
+            sessionStorage.clear();
+
+            window.location.href = "/login";
+        }
+    };
+
     // Columnas de la tabla
     const columns: Column<Company>[] = [
         {
@@ -513,14 +559,38 @@ export default function CompaniesPage() {
                 title="Gestión de Empresas"
                 subtitle="Administración, razón social, régimen tributario y configuración fiscal."
                 action={
-                    <div className="w-50">
-                        <ButtonGeneric onClick={() => handleOpenModal()}>
-                            <div className="flex items-center justify-center gap-1.5">
-                                <Plus size={16} />
-                                <span>Nueva Empresa</span>
-                            </div>
-                        </ButtonGeneric>
+                    <div className="flex items-center gap-2">
+
+                        <button
+                            type="button"
+                            onClick={handleClearCacheAndLogout}
+                            title="Cerrar sesión y limpiar caché"
+                            className="cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-red-200 bg-white text-red-600 hover:bg-red-50 hover:border-red-300 transition shadow-sm"
+                        >
+                            <LogOut size={16} />
+                            <span className="text-sm font-medium">
+                                Limpiar
+                            </span>
+                        </button>
+
+                        <div className="w-50">
+                            <ButtonGeneric onClick={() => handleOpenModal()}>
+                                <div className="flex items-center justify-center gap-1.5">
+                                    <Plus size={16} />
+                                    <span>Nuevo</span>
+                                </div>
+                            </ButtonGeneric>
+                        </div>
+
                     </div>
+                    // <div className="w-50">
+                    //     <ButtonGeneric onClick={() => handleOpenModal()}>
+                    //         <div className="flex items-center justify-center gap-1.5">
+                    //             <Plus size={16} />
+                    //             <span>Nueva Empresa</span>
+                    //         </div>
+                    //     </ButtonGeneric>
+                    // </div>
                 }
             />
 

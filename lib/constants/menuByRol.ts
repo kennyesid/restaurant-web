@@ -25,9 +25,30 @@ export type MenuItem = {
 export type MenuConfig = {
   first: MenuItem[];
   second: MenuItem[];
+  third?: MenuItem[];
 };
 
 export const MENU_BY_ROL: Record<RoleType, MenuConfig> = {
+  SUPERADMIN: {
+    first: [
+      { label: "Dashboard", icon: BarChart3, href: "/dashboard" },
+      { label: "Carrito de Compras", icon: ShoppingCart, href: "/cart" },
+      { label: "Ventas", icon: Beef, href: "/sales" },
+      { label: "Productos", icon: Package, href: "/product" },
+      { label: "Reportes", icon: File, href: "/report2" },
+      { label: "Cocina", icon: ChefHat, href: "/kitchen" },
+    ],
+    second: [
+      { label: "Ingredientes", icon: Package, href: "/ingredient" },
+      { label: "Gastos", icon: Package, href: "/inventory" },
+      { label: "Caja Chica", icon: Wallet, href: "/cash" },
+      { label: "Usuarios", icon: Users, href: "/admin/users" },
+    ],
+    third: [
+      { label: "Empresas", icon: Building2, href: "/companies" },
+      { label: "Sucursales", icon: Store, href: "/branches" },
+    ],
+  },
   ADMIN: {
     first: [
       { label: "Dashboard", icon: BarChart3, href: "/dashboard" },
@@ -39,8 +60,8 @@ export const MENU_BY_ROL: Record<RoleType, MenuConfig> = {
       // lucide lucide-chef-hat
     ],
     second: [
-      { label: "Empresas", icon: Building2, href: "/companies" },
-      { label: "Sucursales", icon: Store, href: "/branches" },
+      // { label: "Empresas", icon: Building2, href: "/companies" },
+      // { label: "Sucursales", icon: Store, href: "/branches" },
       { label: "Ingredientes", icon: Package, href: "/ingredient" },
       { label: "Gastos", icon: Package, href: "/inventory" },
       { label: "Caja Chica", icon: Wallet, href: "/cash" },
@@ -50,7 +71,8 @@ export const MENU_BY_ROL: Record<RoleType, MenuConfig> = {
       // { label: "Turnos", icon: Clock, href: "/dashboard/admin/shifts" },
     ],
   },
-  SALES_MANAGER: {
+  // SALES_MANAGER: {
+  CASHIER: {
     first: [
       { label: "Dashboard", icon: BarChart3, href: "/dashboard" },
       { label: "Carrito de Compras", icon: ShoppingCart, href: "/cart" },

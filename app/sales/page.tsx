@@ -203,6 +203,7 @@ export default function SalesPage() {
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     );
 
+  // console.log("filteredSales", JSON.stringify(filteredSales));
   const totalPages = Math.ceil(filteredSales.length / itemsPerPage);
 
   const paginatedSales = filteredSales.slice(
@@ -702,6 +703,7 @@ export default function SalesPage() {
                   <tr>
                     <th className="px-4 py-3"></th>
                     <th className="px-6 py-3 font-semibold">Pedido</th>
+                    <th className="px-6 py-3 font-semibold">Productos</th>
                     <th className="px-6 py-3 font-semibold">Mesa</th>
                     <th className="px-6 py-3 font-semibold">Fecha y Hora</th>
                     <th className="px-6 py-3 font-semibold">Cliente</th>
@@ -737,6 +739,22 @@ export default function SalesPage() {
                             {/* <span className="text-[10px] text-muted-foreground font-mono">
                           ID Venta: {sale.id}
                         </span> */}
+                          </div>
+                        </td>
+                        <td className="px-6 py-2">
+                          <div className="flex flex-col gap-1 max-w-[200px]">
+                            {sale.detail?.slice(0, 2).map((item: any, idx: number) => (
+                              <span key={item.id || idx} className="text-xs text-gray-700 font-medium truncate">
+                                {item.quantity}x {item.name}
+                              </span>
+                            ))}
+
+                            {/* Si hay más de 2 productos, se muestra un indicador del restante */}
+                            {sale.detail?.length > 2 && (
+                              <span className="text-[10px] text-gray-400 font-semibold italic">
+                                + {sale.detail.length - 2} producto(s) más
+                              </span>
+                            )}
                           </div>
                         </td>
                         <td className="px-6 py-2">
