@@ -20,14 +20,14 @@ export default function RestaurantTicket({ order }: RestaurantTicketProps) {
                 <h1 className="text-3xl font-extrabold ">Factura de Venta / Nota de Pedido</h1>
             </div>
 
-            <div className="p-6 grid grid-cols-12 gap-4 border-b border-indigo-200">
+            <div className="p-6 pt-2 pb-2 grid grid-cols-12 gap-4 border-b border-indigo-200">
                 <div className="col-span-7 space-y-1">
                     <p><span className="font-bold text-gray-700">Nombre del Restaurante:</span> {configService.getCompanyName()}</p>
-                    {/* <p><span className="font-bold text-gray-700">Dirección:</span> {configService.getCompanyAddress()}</p>
-                    <p><span className="font-bold text-gray-700">Teléfono:</span> {configService.getCompanyPhone()}</p> */}
+                    <p><span className="font-bold text-gray-700">Dirección:</span> {configService.getCompanyAddress()}</p>
+                    <p><span className="font-bold text-gray-700">Teléfono:</span> {configService.getCompanyPhone()}</p>
                 </div>
                 <div className="col-span-5 space-y-1 border-l border-indigo-100 pl-4">
-                    {/* <p><span className="font-bold text-gray-700">NIT / GSTIN:</span> {configService.getCompanyNit()}</p> */}
+                    <p><span className="font-bold text-gray-700">NIT / GSTIN:</span> {configService.getCompanyNit()}</p>
                     <p><span className="font-bold text-gray-700">N° Factura/Pedido:</span> #{order.orderNumber}</p>
                     <p>
                         <span className="font-bold text-gray-700">Fecha:</span>{" "}
@@ -38,9 +38,9 @@ export default function RestaurantTicket({ order }: RestaurantTicketProps) {
 
             {/* 3. Sección "Bill To:" (Datos del Cliente) */}
             <div className="bg-rest-primary text-white py-1.5 px-6 font-bold text-base">
-                Cliente (Bill To):
+                Cliente:
             </div>
-            <div className="p-6 grid grid-cols-12 gap-4 border-b border-indigo-200 bg-gray-50/50">
+            <div className="p-6 pt-2 pb-2 grid grid-cols-12 gap-4 border-b border-indigo-200 bg-gray-50/50">
                 <div className="col-span-7 space-y-1">
                     <p><span className="font-bold text-gray-700">Nombre:</span> {order.userCustomerName}</p>
                     <p><span className="font-bold text-gray-700">CI / NIT:</span> {order.userDocument}</p>
@@ -132,7 +132,7 @@ export default function RestaurantTicket({ order }: RestaurantTicketProps) {
                     <div>
                         <p className="font-bold text-gray-700 text-xs uppercase mb-1">Notas / Observaciones:</p>
                         <p className="text-gray-500 text-xs italic">
-                            ¡Gracias por preferir La Cocina de Yeshua! Conserve este comprobante para cualquier reclamo.
+                            ¡Gracias por preferir {configService.getCompanyName()}! Conserve este comprobante para cualquier reclamo.
                         </p>
                     </div>
                 </div>

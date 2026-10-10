@@ -161,13 +161,6 @@ export async function updateProduct(
   }
 }
 
-// export async function updateProduct(
-//   id: number,
-//   updates: Partial<Omit<Product, 'id' | 'createdAt' | 'updatedAt'>>
-// ): Promise<Product | null> {
-//   return productService.update('id', id, updates);
-// }
-
 export async function deleteProduct(id: number): Promise<boolean> {
   const currentIngredients = await ingredientService.getAll('id', true).then(list => list.filter(i => i.productId === id));
   const currentDetails = await detailProductService.getAll('id', true).then(list => list.filter(d => d.productId === id));

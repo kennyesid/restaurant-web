@@ -101,6 +101,10 @@ class ConfigService {
         // Resetear a defaults antes de cargar
         this._groupId = 0;
         this._logoUrl = DEFAULT_LOGO;
+        this._companyName = "Nombre de la Empresa";
+        this._companyNit = "";
+        this._companyAddress = "";
+        this._companyPhone = "";
 
         (data || []).forEach((row) => {
           const parsed = this.parseValue(row.value, row.dataType);
@@ -110,6 +114,18 @@ class ConfigService {
               break;
             case 'logoUrl':
               this._logoUrl = String(parsed) || DEFAULT_LOGO;
+              break;
+            case 'companyName':
+              this._companyName = String(parsed) || "Nombre de la Empresa";
+              break;
+            case 'companyNit':
+              this._companyNit = String(parsed) || "";
+              break;
+            case 'companyAddress':
+              this._companyAddress = String(parsed) || "";
+              break;
+            case 'companyPhone':
+              this._companyPhone = String(parsed) || "";
               break;
             default:
               break;
@@ -189,6 +205,10 @@ class ConfigService {
     return [
       { key: 'groupId', value: this._groupId, dataType: 'number' },
       { key: 'logoUrl', value: this._logoUrl, dataType: 'string' },
+      { key: 'companyName', value: this._companyName, dataType: 'string' },
+      { key: 'companyNit', value: this._companyNit, dataType: 'string' },
+      { key: 'companyAddress', value: this._companyAddress, dataType: 'string' },
+      { key: 'companyPhone', value: this._companyPhone, dataType: 'string' },
     ];
   }
 
@@ -273,6 +293,18 @@ class ConfigService {
   public async clearCompanyName(): Promise<void> {
     this._companyName = "";
     await this.persist(this.getCurrentFields());
+  }
+
+  public getCompanyNit(): string {
+    return this._companyNit;
+  }
+
+  public getCompanyAddress(): string {
+    return this._companyAddress;
+  }
+
+  public getCompanyPhone(): string {
+    return this._companyPhone;
   }
 
   public loadParameters(parameters: ParameterEntity[]): void {

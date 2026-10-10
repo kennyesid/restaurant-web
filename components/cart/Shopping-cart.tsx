@@ -22,7 +22,7 @@ import {
 } from "@/services/salesService";
 import { toast } from "sonner";
 // SelectedProduct
-import { CartItem, CartItemDetail, OrderTypeSend, ProductDetailProduct, Sale, ShoppingCartProps } from "@/types";
+import { CartItem, CartItemDetail, Customer, OrderTypeSend, ProductDetailProduct, Sale, ShoppingCartProps } from "@/types";
 import { CustomNotification } from "@/components/common/toast/CustomNotification";
 import { ToastType } from "@/types";
 import { getImageUrl } from "@/utils/format";
@@ -112,6 +112,35 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
     storedAmountPaid?: number;
   };
 
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [needsInvoice, setNeedsInvoice] = useState(false);
+  const [selectedClient, setSelectedClient] = useState<Customer | null>({
+    id: 0,
+    name: "",              // ✅ Requerido
+    full_name: "",
+    identity: "",
+    identity_type: null,
+    phone: "",
+    email: "",
+    address: null,
+    last_name: null,
+    second_last_name: null,
+    birth_date: null,
+    gender: null,
+    notes: null,
+    total_orders: null,
+    total_spent: null,
+    last_order_date: null,
+    is_frequent: null,
+    state: false,
+    createdAt: new Date().toISOString(),  // ✅ Requerido
+    updatedAt: new Date().toISOString(),  // ✅ Requerido
+  });
+  const [customNit, setCustomNit] = useState("");
+  const [productsList, setProductsList] = useState<Product[]>([]);
+  const [orderTypeSendList, setOrderTypeSendList] = useState<OrderTypeSend[]>([]);
+  const [selectedOrderTypeSend, setSelectedOrderTypeSend] = useState<string | null>(null);
+
   useEffect(() => {
     if (editingSaleId) {
       if (storedTable) setTable(storedTable);
@@ -119,29 +148,31 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
       if (storedAmountPaid !== undefined && storedAmountPaid > 0) setAmountPaid(storedAmountPaid);
       if (storedUserCustomerName || storedUserDocument) {
         setSelectedClient({
-          // id: 1,
-          // fullName: storedUserCustomerName || "S/N",
-          // nit: storedUserDocument || "0",
-          id: 0,           // 👈 0 = cliente nuevo, no existe aún
+          id: 0,
+          name: "",              // ✅ Requerido
           full_name: "",
-          nit: "",
+          identity: "",
+          identity_type: null,
           phone: "",
+          email: "",
+          address: null,
+          last_name: null,
+          second_last_name: null,
+          birth_date: null,
+          gender: null,
+          notes: null,
+          total_orders: null,
+          total_spent: null,
+          last_order_date: null,
+          is_frequent: null,
+          state: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         });
       }
     }
   }, [editingSaleId, storedTable, storedOrderType, storedAmountPaid, storedUserCustomerName, storedUserDocument]);
 
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [needsInvoice, setNeedsInvoice] = useState(false);
-  const [selectedClient, setSelectedClient] = useState<any>({
-    id: 1,
-    fullName: "",
-    nit: "",
-  });
-  const [customNit, setCustomNit] = useState("");
-  const [productsList, setProductsList] = useState<Product[]>([]);
-  const [orderTypeSendList, setOrderTypeSendList] = useState<OrderTypeSend[]>([]);
-  const [selectedOrderTypeSend, setSelectedOrderTypeSend] = useState<string | null>(null);
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -189,16 +220,16 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
       if (selectedClient) {
         if (selectedClient.id === 0) {
           const selectedClientResponse = await createUser({
-            username: selectedClient.username,
-            password: selectedClient.password,
-            fullName: `${selectedClient.username} ${selectedClient.fullName || ""}`,
-            address: "S/N",
-            document: selectedClient.document || "S/N",
+            username: selectedClient.name,
+            password: "",
+            fullName: `${selectedClient.name} ${selectedClient.last_name || ""} ${selectedClient.second_last_name || ""}`,
+            address: selectedClient.address || "S/N",
+            document: selectedClient.identity || "S/N",
             email: selectedClient.email || "S/N",
             phone: selectedClient.phone || "S/N",
             roleId: 1,
             state: true,
-            nit: selectedClient.nit,
+            // nit: selectedClient.identity,
             avatarUrl: "S/N",
             branchId: 1,
             groupId: user?.groupId ?? 1,
@@ -283,8 +314,8 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
           groupId: user?.groupId || 0,
           userName: user?.fullName,
           userCustomerId: selectedClient?.id ?? 1,
-          userCustomerName: selectedClient?.fullName ?? storedUserCustomerName ?? "S/N",
-          userDocument: selectedClient?.nit ?? storedUserDocument ?? "0",
+          userCustomerName: selectedClient?.full_name ?? storedUserCustomerName ?? "S/N",
+          userDocument: selectedClient?.identity ?? storedUserDocument ?? "0",
           orderNumber: orderNumberUsed,
           orderStatus: OrderStatusEnum.ENVIADO,
           tenantId: 1,
@@ -297,7 +328,7 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
           salePaid: true,
           orderStatusName: "ENVIADO"
         };
-        console.log('UPDATE_SALE_TO_DATABASE :: ', JSON.stringify(updateSaleData));
+        // console.log('UPDATE_SALE_TO_DATABASE :: ', JSON.stringify(updateSaleData));
         response = await updateSaleCombo(editingSaleId, updateSaleData);
         finalSaleData = {
           ...(response.contenido || updateSaleData),
@@ -314,8 +345,8 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
           groupId: user?.groupId || 0,
           userName: user?.fullName,
           userCustomerId: 1,
-          userCustomerName: selectedClient?.fullName ?? "S/N",
-          userDocument: selectedClient?.nit ?? "0",
+          userCustomerName: selectedClient?.full_name ?? "S/N",
+          userDocument: selectedClient?.identity ?? "0",
           orderNumber: numeroOrdenCalculado,
           orderStatus: OrderStatusEnum.ENVIADO,
           tenantId: 1,
@@ -356,52 +387,54 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
         return;
       }
 
-      console.log('SAVE_TO_DATABASE :: finalSaleData:: ' + JSON.stringify(finalSaleData));
+      // console.log('SAVE_TO_DATABASE :: finalSaleData:: ' + JSON.stringify(finalSaleData));
 
       setSaleData(finalSaleData);
       setIsTicketModalOpen(true);
 
       try {
-        const printPayload = {
-          detail: items.map((item) => ({
-            id: item.id,
-            name: item.name,
-            quantity: item.quantity,
-            price: item.price,
-            categoryId: item.categoryId,
-            reasonModification: item.reasonModification || "",
-            productFittings: Array.isArray((item as any).productFittings)
-              ? (item as any).productFittings.map((f: any) => f.name || f)
-              : [],
-            productDetailProduct: Array.isArray(item.productDetailProduct)
-              ? item.productDetailProduct.map((sub: any) => ({
-                id: sub.id,
-                productId: sub.productId || 0,
-                name: sub.name,
-                price: 0,
-                reasonModification: sub.reasonModification || "",
-                quantity: sub.quantity || 0,
-                productFittings: Array.isArray(sub.productFittings)
-                  ? sub.productFittings.map((f: any) => f.name || f)
-                  : [],
-                state: sub.state ?? true,
-              }))
-              : [],
-          })),
-          paymentType: paymentType,
-          userId: user?.id || 1,
-          userCustomerId: userSendId,
-          userName: selectedClient?.fullName ?? "SIN NOMBRE",
-          userDocument: selectedClient?.nit ?? "0",
-          orderNumber: orderNumberUsed,
-          orderStatus: 1,
-          tenantId: 1,
-          state: true,
-          total: total,
-          orderType: orderType,
-          createdAt: DateUtils.obtenerFechaBoliviaISO(),
-          updatedAt: DateUtils.obtenerFechaBoliviaISO(),
-        };
+
+        // NO ELIMINAR HASTA REALIZAR LAS PRUEBAS RESPECTIVAS
+        // const printPayload = {
+        //   detail: items.map((item) => ({
+        //     id: item.id,
+        //     name: item.name,
+        //     quantity: item.quantity,
+        //     price: item.price,
+        //     categoryId: item.categoryId,
+        //     reasonModification: item.reasonModification || "",
+        //     productFittings: Array.isArray((item as any).productFittings)
+        //       ? (item as any).productFittings.map((f: any) => f.name || f)
+        //       : [],
+        //     productDetailProduct: Array.isArray(item.productDetailProduct)
+        //       ? item.productDetailProduct.map((sub: any) => ({
+        //         id: sub.id,
+        //         productId: sub.productId || 0,
+        //         name: sub.name,
+        //         price: 0,
+        //         reasonModification: sub.reasonModification || "",
+        //         quantity: sub.quantity || 0,
+        //         productFittings: Array.isArray(sub.productFittings)
+        //           ? sub.productFittings.map((f: any) => f.name || f)
+        //           : [],
+        //         state: sub.state ?? true,
+        //       }))
+        //       : [],
+        //   })),
+        //   paymentType: paymentType,
+        //   userId: user?.id || 1,
+        //   userCustomerId: userSendId,
+        //   userName: selectedClient?.fullName ?? "SIN NOMBRE",
+        //   userDocument: selectedClient?.nit ?? "0",
+        //   orderNumber: orderNumberUsed,
+        //   orderStatus: 1,
+        //   tenantId: 1,
+        //   state: true,
+        //   total: total,
+        //   orderType: orderType,
+        //   createdAt: DateUtils.obtenerFechaBoliviaISO(),
+        //   updatedAt: DateUtils.obtenerFechaBoliviaISO(),
+        // };
 
         const urlImpresion = await parameterService.obtenerValorUrl(
           "API_PRINT_URL",
@@ -412,7 +445,8 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
 
         const response = await ApiService.post(
           urlImpresion,
-          printPayload,
+          // printPayload,
+          finalSaleData
         );
       } catch (printError) {
         console.error("Error en el servicio de impresión física:", printError);

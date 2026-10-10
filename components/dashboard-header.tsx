@@ -9,6 +9,7 @@ import { toggleCartSide } from "@/store/store/slices/cartSlice";
 import { ToastType } from "@/types";
 import { toast } from "sonner";
 import { CustomNotification } from "./common/toast/CustomNotification";
+import { configService } from "@/services/configService";
 
 export function DashboardHeader() {
   // const isDark = useAppSelector((state) => state.theme.isDark);
@@ -42,13 +43,13 @@ export function DashboardHeader() {
     <header className="fixed top-0 left-0 right-0 z-20 bg-card border-b border-border h-16 flex items-center justify-between px-6 lg:pl-72">
       <div className="pl-12 lg:pl-0 flex flex-col items-start justify-center">
         <h2 className="text-base sm:text-lg font-black tracking-tight text-foreground leading-none sm:leading-tight">
-          Yeshua{" "}
+          {configService.getCompanyName()} {" "}
           <span className="text-yellow-500 font-medium hidden sm:inline">
             RESTAURANTE
           </span>
         </h2>
         <p className="text-[10px] text-muted-foreground font-medium mt-0.5 sm:mt-0">
-          Sucursal 1
+          Sucursal <strong>{configService.getCompanyAddress()}</strong>
         </p>
       </div>
       <div className="flex items-center gap-2 sm:gap-4">

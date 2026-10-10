@@ -40,6 +40,7 @@ import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import ExcelJS from "exceljs";
+import { configService } from "@/services/configService";
 
 export default function SalesPage() {
   const dispatch = useAppDispatch();
@@ -462,7 +463,7 @@ export default function SalesPage() {
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(20);
-    doc.text("RESTAURANTE YESHUA", 15, 17);
+    doc.text("RESTAURANTE " + configService.getCompanyName(), 15, 17);
 
     // Subtítulo
     doc.setFont("helvetica", "normal");

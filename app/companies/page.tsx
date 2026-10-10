@@ -821,7 +821,7 @@ export default function CompaniesPage() {
                                     <input
                                         required
                                         type="text"
-                                        placeholder="ej. La Cocina de Yeshua"
+                                        placeholder="ej. Nombre Empresa"
                                         className="w-full px-3 py-2 border border-gray-300 text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
                                         value={formData.name}
                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
