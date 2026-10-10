@@ -1,14 +1,15 @@
 import { BaseModal } from "@/components/ui/Modal/BaseModal";
-import { BolivianCashCuts, CartItem, User } from "@/types";
+import { BolivianCashCuts, CartItem, Customer, User } from "@/types";
 import { ButtonGeneric } from "@/components/common/button/ButtonGeneric";
 import { ChevronDown, ChevronRight, Save, Search, UserPlus, X } from "lucide-react";
 import { STYLE_INTERNAL } from "@/lib/constants/constantStyle";
 import { storage } from "@/lib/storage";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { OrderTypeEnum } from "@/types/enum/orderTypeEnum";
 import { ResponsiveModal } from "./ResponsiveModal";
 import { useAppDispatch, useAppSelector } from "@/store/store/hooks";
 import { setPaymentType } from "@/store/store/slices/cartSlice";
+import { createCustomer, getCustomers, searchCustomerByFullName, searchCustomerByIdentity, searchCustomerByPhone } from "@/services/customersService";
 
 interface SaleModalProps {
   isOpen: boolean;
@@ -22,8 +23,10 @@ interface SaleModalProps {
   isProcessing: boolean;
   needsInvoice: boolean;
   setNeedsInvoice: (val: boolean) => void;
-  selectedClient: User | null;
-  setSelectedClient: (user: User | null) => void;
+  // selectedClient: User | null;
+  // setSelectedClient: (user: User | null) => void;
+  selectedClient: Customer | null;
+  setSelectedClient: React.Dispatch<React.SetStateAction<Customer | null>>;
   onOpenCreateClientModal: () => void;
   changeSubTotal: (newItem: CartItem[]) => void;
   isEditMode: boolean;
@@ -68,10 +71,93 @@ export function GenericModal({
   const [isTableMenuOpen, setIsTableMenuOpen] = useState(false);
   const tableMenuRef = useRef<HTMLDivElement>(null);
 
+  const [isSavingCustomer, setIsSavingCustomer] = useState(false);
+
+  // 1. Estado para almacenar todos los clientes del usuario
+  const [customersList, setCustomersList] = useState<Customer[]>([]);
+  // 2. Control del menú desplegable de autocompletado
+  const [activeDropdownField, setActiveDropdownField] = useState<'full_name' | 'identity' | 'phone' | null>(null);
+  const customerContainerRef = useRef<HTMLDivElement>(null);
+
+
+  // Refs para los timeouts de debounce por cada campo
+  const searchTimeouts = useRef<{
+    name?: ReturnType<typeof setTimeout>;
+    identity?: ReturnType<typeof setTimeout>;
+    phone?: ReturnType<typeof setTimeout>;
+  }>({});
+
   const { paymentType } = useAppSelector((state) => ({
     paymentType: state.cart.paymentType,
   })) as {
     paymentType: string;
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      loadInitialCustomers();
+    }
+  }, [isOpen]);
+
+  const loadInitialCustomers = async () => {
+    try {
+      const data = await getCustomers();
+      if (Array.isArray(data)) {
+        setCustomersList(data);
+      }
+    } catch (error) {
+      console.error("Error cargando clientes iniciales:", error);
+    }
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (tableMenuRef.current && !tableMenuRef.current.contains(event.target as Node)) {
+        setIsTableMenuOpen(false);
+      }
+      if (customerContainerRef.current && !customerContainerRef.current.contains(event.target as Node)) {
+        setActiveDropdownField(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Filtrar sugerencias de autocompletado según el campo activo
+  const filteredSuggestions = useMemo(() => {
+    if (!activeDropdownField) return [];
+
+    const query = (
+      activeDropdownField === 'full_name'
+        ? selectedClient?.full_name
+        : activeDropdownField === 'identity'
+          ? selectedClient?.identity
+          : selectedClient?.phone
+    )?.toLowerCase().trim() || "";
+
+    if (!query) return [];
+
+    return customersList.filter((c) => {
+      const nameMatch = (c.full_name || c.name || "").toLowerCase().includes(query);
+      const identityMatch = (c.identity || "").toLowerCase().includes(query);
+      const phoneMatch = (c.phone || "").toLowerCase().includes(query);
+
+      return nameMatch || identityMatch || phoneMatch;
+    }).slice(0, 6); // Limitar a las primeras 6 coincidencias
+  }, [customersList, selectedClient, activeDropdownField]);
+
+  const handleSelectCustomerFromList = (customer: Customer) => {
+    const fullName = customer.full_name || [customer.name, customer.last_name, customer.second_last_name].filter(Boolean).join(" ").trim();
+
+    setSelectedClient({
+      ...customer,
+      id: customer.id,
+      full_name: fullName,
+      identity: customer.identity ?? "",
+      phone: customer.phone ?? "",
+    });
+
+    setActiveDropdownField(null);
   };
 
   useEffect(() => {
@@ -113,21 +199,23 @@ export function GenericModal({
     if (found) {
       setSelectedClient({
         id: found.id_user,
-        username: "S/N",
-        password: "S/N",
+        // username: "S/N",
+        name: "S/N",
+        last_name: "S/N",
+        second_last_name: "S/N",
+        email: found.email,
+        phone: found.phone,
+        identity: found.nit,
         address: "S/N",
-        phone: "S/N",
-        nit: found.nit === null || undefined ? "S/N" : found.nit,
-        avatarUrl: "S/N",
-        roleId: 1,
+        // roleId: 1,
         groupId: 1,
-        groupCode: "1",
+        // groupCode: "1",
         createdAt: Date.now().toString(),
         updatedAt: Date.now().toString(),
         state: true,
-        fullName: found.full_name ?? found.fullName ?? "",
-        document: "",
-        email: found.email,
+        full_name: found.full_name ?? found.fullName ?? "",
+        // document: "",
+
       });
     } else {
       setSelectedClient(null);
@@ -175,6 +263,95 @@ export function GenericModal({
     setEditableItems(items);
     console.log('revisionn joder:' + JSON.stringify(items));
   }, [items]);
+
+  // =========================================================
+  // BÚSQUEDA DE CLIENTE
+  // =========================================================
+
+  const handleCustomerSearch = async (
+    field: 'name' | 'identity' | 'phone',
+    value: string
+  ) => {
+    if (!value || value.trim().length < 3) return;
+
+    try {
+      let results: Customer[] = [];
+
+      if (field === 'name') results = await searchCustomerByFullName(value);
+      else if (field === 'identity') results = await searchCustomerByIdentity(value);
+      else results = await searchCustomerByPhone(value);
+
+      if (results.length > 0) {
+        const customer = results[0];
+        const fullName = [customer.name, customer.last_name, customer.second_last_name]
+          .filter(Boolean)
+          .join(' ')
+          .trim();
+
+        setSelectedClient((prev: any) => ({
+          ...prev,
+          id: customer.id,                         // 👈 id > 0 = existe
+          fullName: fullName || customer.name,
+          nit: customer.identity ?? '',
+          phone: customer.phone ?? '',
+        }));
+
+        // toast.success('Cliente encontrado');
+      }
+      // 👇 Si NO encuentra, no hacemos nada. El cliente sigue con id = 0
+      // y el usuario puede completar los campos que quiera.
+    } catch (error) {
+      console.error('Error buscando cliente:', error);
+    }
+  };
+
+  /**
+   * Maneja el cambio de un campo con debounce (500ms).
+   * 1. Actualiza el estado inmediatamente.
+   * 2. Programa la búsqueda en BD.
+   */
+  const handleCustomerFieldChange = (field: string, value: string) => {
+    setSelectedClient((prev: any) => ({
+      ...prev,
+      id: 0, // Reiniciamos ID a 0 para indicar que se está editando / nuevo cliente
+      [field]: value,
+    }));
+  };
+
+  const handleSaveCustomer = async () => {
+    const nameToSave = (selectedClient?.full_name ?? "").trim();
+    if (!nameToSave) return;
+
+    if (selectedClient?.id && selectedClient.id > 0) return;
+
+    setIsSavingCustomer(true);
+    try {
+      const newCustomer = await createCustomer({
+        groupId: 1,
+        name: nameToSave,
+        identity: selectedClient?.identity?.trim() || undefined,
+        phone: selectedClient?.phone?.trim() || undefined,
+        state: true,
+      });
+
+      if (newCustomer) {
+        setSelectedClient((prev: any) => ({ ...prev, id: newCustomer.id }));
+        // Actualizamos la lista local para incluir este nuevo cliente registrado
+        setCustomersList((prev) => [...prev, newCustomer]);
+      }
+    } catch (error) {
+      console.error('Error al guardar cliente:', error);
+    } finally {
+      setIsSavingCustomer(false);
+    }
+  };
+
+  // Limpieza de timeouts al desmontar
+  useEffect(() => {
+    return () => {
+      Object.values(searchTimeouts.current).forEach((t) => t && clearTimeout(t));
+    };
+  }, []);
 
   return (
     <ResponsiveModal
@@ -468,8 +645,134 @@ export function GenericModal({
               )} */}
             </div>
 
+            <div className="p-2 bg-yellow-50/60 border rounded-xl border-yellow-200/70 space-y-3 relative" ref={customerContainerRef}>
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold text-yellow-800 uppercase tracking-wide">
+                  Datos del Cliente
+                </p>
+                <button
+                  type="button"
+                  onClick={handleSaveCustomer}
+                  disabled={
+                    isSavingCustomer ||
+                    !(selectedClient?.full_name ?? "").trim() ||
+                    (selectedClient?.id ?? 0) > 0
+                  }
+                  className="px-3 py-1 bg-yellow-600 text-white font-bold text-xs rounded-md hover:bg-yellow-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  {isSavingCustomer ? "Guardando..." : "Guardar"}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                {/* Nombre / Razón Social */}
+                <div className="flex flex-col gap-1 relative">
+                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                    Nombre / Razón Social
+                  </label>
+                  <input
+                    type="text"
+                    value={selectedClient?.full_name ?? ""}
+                    onFocus={() => setActiveDropdownField('full_name')}
+                    onChange={(e) => {
+                      handleCustomerFieldChange('full_name', e.target.value);
+                      setActiveDropdownField('full_name');
+                    }}
+                    className="w-full pb-1 bg-transparent outline-none font-semibold text-slate-800 border-b border-yellow-300 focus:border-yellow-600 text-sm placeholder:text-slate-400 placeholder:font-normal"
+                    placeholder="Nombre completo"
+                  />
+
+                  {/* Desplegable Autocompletado por Nombre */}
+                  {activeDropdownField === 'full_name' && filteredSuggestions.length > 0 && (
+                    <div className="absolute left-0 top-full mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-xl z-50 max-h-48 overflow-y-auto divide-y divide-slate-100">
+                      {filteredSuggestions.map((c) => (
+                        <div
+                          key={c.id}
+                          onClick={() => handleSelectCustomerFromList(c)}
+                          className="p-2 hover:bg-yellow-50 cursor-pointer text-xs transition-colors"
+                        >
+                          <p className="font-bold text-slate-800">{c.full_name || c.name}</p>
+                          <p className="text-[10px] text-slate-500">
+                            {c.identity ? `CI/NIT: ${c.identity}` : ''} {c.phone ? `| Tel: ${c.phone}` : ''}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* NIT / CI */}
+                <div className="flex flex-col gap-1 relative">
+                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                    NIT / CI
+                  </label>
+                  <input
+                    type="text"
+                    value={selectedClient?.identity ?? ""}
+                    onFocus={() => setActiveDropdownField('identity')}
+                    onChange={(e) => {
+                      handleCustomerFieldChange('identity', e.target.value);
+                      setActiveDropdownField('identity');
+                    }}
+                    className="w-full pb-1 bg-transparent outline-none font-semibold text-slate-800 border-b border-yellow-300 focus:border-yellow-600 text-sm placeholder:text-slate-400 placeholder:font-normal"
+                    placeholder="CI o NIT"
+                  />
+
+                  {/* Desplegable Autocompletado por CI/NIT */}
+                  {activeDropdownField === 'identity' && filteredSuggestions.length > 0 && (
+                    <div className="absolute left-0 top-full mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-xl z-50 max-h-48 overflow-y-auto divide-y divide-slate-100">
+                      {filteredSuggestions.map((c) => (
+                        <div
+                          key={c.id}
+                          onClick={() => handleSelectCustomerFromList(c)}
+                          className="p-2 hover:bg-yellow-50 cursor-pointer text-xs transition-colors"
+                        >
+                          <p className="font-bold text-slate-800">{c.identity}</p>
+                          <p className="text-[10px] text-slate-500">{c.full_name || c.name}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Teléfono */}
+                <div className="flex flex-col gap-1 relative">
+                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                    Teléfono
+                  </label>
+                  <input
+                    type="text"
+                    value={selectedClient?.phone ?? ""}
+                    onFocus={() => setActiveDropdownField('phone')}
+                    onChange={(e) => {
+                      handleCustomerFieldChange('phone', e.target.value);
+                      setActiveDropdownField('phone');
+                    }}
+                    className="w-full pb-1 bg-transparent outline-none font-semibold text-slate-800 border-b border-yellow-300 focus:border-yellow-600 text-sm placeholder:text-slate-400 placeholder:font-normal"
+                    placeholder="Teléfono"
+                  />
+
+                  {/* Desplegable Autocompletado por Teléfono */}
+                  {activeDropdownField === 'phone' && filteredSuggestions.length > 0 && (
+                    <div className="absolute left-0 top-full mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-xl z-50 max-h-48 overflow-y-auto divide-y divide-slate-100">
+                      {filteredSuggestions.map((c) => (
+                        <div
+                          key={c.id}
+                          onClick={() => handleSelectCustomerFromList(c)}
+                          className="p-2 hover:bg-yellow-50 cursor-pointer text-xs transition-colors"
+                        >
+                          <p className="font-bold text-slate-800">{c.phone}</p>
+                          <p className="text-[10px] text-slate-500">{c.full_name || c.name}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
             {/* Datos de Factura */}
-            <div className="p-2 bg-yellow-50/60 border rounded-xl border-yellow-200/70 space-y-3">
+            {/* <div className="p-2 bg-yellow-50/60 border rounded-xl border-yellow-200/70 space-y-3">
               <p className="text-xs font-bold text-yellow-800 uppercase tracking-wide">
                 Datos del Cliente
               </p>
@@ -512,7 +815,7 @@ export function GenericModal({
                   />
                 </div>
               </div>
-            </div>
+            </div> */}
 
             <div>
               <div className="grid grid-cols-3 gap-3">

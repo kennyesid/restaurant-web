@@ -44,6 +44,7 @@ export async function getCustomerByIdentity(identity: string): Promise<Customer 
 export async function createCustomer(
     customer: Omit<Customer, 'id' | 'createdAt' | 'updatedAt'>
 ): Promise<Customer> {
+    console.log("createCustomer: ", JSON.stringify(customer));
     return customerService.create(customer);
 }
 
@@ -64,4 +65,31 @@ export async function deleteCustomer(id: number): Promise<boolean> {
     return customerService
         .update('id', id, { state: false })
         .then(res => res !== null);
+}
+
+export async function searchCustomerByFullName(
+    searchTerm: string
+): Promise<Customer[]> {
+    if (!searchTerm.trim()) return [];
+    return customerService.searchByField('name', searchTerm, 'name', true);
+}
+
+/**
+ * Busca clientes por identidad (CI/NIT), coincidencia parcial.
+ */
+export async function searchCustomerByIdentity(
+    searchTerm: string
+): Promise<Customer[]> {
+    if (!searchTerm.trim()) return [];
+    return customerService.searchByField('identity', searchTerm, 'identity', true);
+}
+
+/**
+ * Busca clientes por teléfono, coincidencia parcial.
+ */
+export async function searchCustomerByPhone(
+    searchTerm: string
+): Promise<Customer[]> {
+    if (!searchTerm.trim()) return [];
+    return customerService.searchByField('phone', searchTerm, 'phone', true);
 }

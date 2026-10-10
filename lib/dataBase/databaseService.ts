@@ -157,6 +157,36 @@ export class DatabaseService<T> {
     }
     return true;
   }
+
+  /**
+ * Busca registros que contengan el texto indicado en una columna específica.
+ * Usa ILIKE (case-insensitive) y retorna múltiples filas.
+ */
+  async searchByField(
+    column: keyof T & string,
+    searchTerm: string,
+    orderBy: keyof T & string = 'id' as keyof T & string,
+    ascending = true
+  ): Promise<T[]> {
+    let query = supabase
+      .from(this.tableName)
+      .select('*')
+      .eq('state', true)
+      .ilike(column, `%${searchTerm}%`);  // 👈 ILIKE case-insensitive
+
+    if (this.hasGroupId) {
+      query = query.eq('groupId', this.groupId);
+    }
+
+    const { data, error } = await query.order(orderBy, { ascending });
+
+    if (error) {
+      console.error(`Error en searchByField en ${this.tableName}:`, error.message);
+      throw error;
+    }
+
+    return (data ?? []) as T[];
+  }
 }
 
 export async function uploadProductImage(file: File): Promise<string | null> {

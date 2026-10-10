@@ -70,7 +70,10 @@ export default function LoginPage() {
             id: user.id,
             groupId: user.groupId,
             logoUrl: user.logo_url,
-            nameCompany: "jkhasdjkhajskdh",
+            companyName: user.company_name,
+            companyNit: user.company_nit,
+            companyAddress: user.company_address,
+            companyPhone: user.company_phone,
           });
 
           const responseParameter = await parameterService.obtenerListPorGrupo("ADMIN", user.groupId, "");

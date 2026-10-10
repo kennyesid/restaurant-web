@@ -1,3 +1,4 @@
+import { configService } from "@/services/configService";
 import { Sale } from "@/types";
 import React from "react";
 
@@ -13,20 +14,20 @@ export default function RestaurantTicket({ order }: RestaurantTicketProps) {
     });
 
     return (
-        <div className="max-w-4xl mx-auto bg-white border border-indigo-200 shadow-lg text-gray-800 text-sm font-sans ">
+        <div className="max-w-4xl mx-auto bg-white border  shadow-lg text-gray-800 text-sm ">
 
             <div className="bg-rest-primary text-white py-3 px-6 text-center">
-                <h1 className="text-3xl font-extrabold tracking-wide uppercase">Factura de Venta / Nota de Pedido</h1>
+                <h1 className="text-3xl font-extrabold ">Factura de Venta / Nota de Pedido</h1>
             </div>
 
             <div className="p-6 grid grid-cols-12 gap-4 border-b border-indigo-200">
                 <div className="col-span-7 space-y-1">
-                    <p><span className="font-bold text-gray-700">Nombre del Restaurante:</span> LA COCINA DE YESHUA</p>
-                    <p><span className="font-bold text-gray-700">Dirección:</span> Av. Principal #123</p>
-                    <p><span className="font-bold text-gray-700">Teléfono:</span> +591 70000000</p>
+                    <p><span className="font-bold text-gray-700">Nombre del Restaurante:</span> {configService.getCompanyName()}</p>
+                    {/* <p><span className="font-bold text-gray-700">Dirección:</span> {configService.getCompanyAddress()}</p>
+                    <p><span className="font-bold text-gray-700">Teléfono:</span> {configService.getCompanyPhone()}</p> */}
                 </div>
                 <div className="col-span-5 space-y-1 border-l border-indigo-100 pl-4">
-                    <p><span className="font-bold text-gray-700">NIT / GSTIN:</span> 123456789</p>
+                    {/* <p><span className="font-bold text-gray-700">NIT / GSTIN:</span> {configService.getCompanyNit()}</p> */}
                     <p><span className="font-bold text-gray-700">N° Factura/Pedido:</span> #{order.orderNumber}</p>
                     <p>
                         <span className="font-bold text-gray-700">Fecha:</span>{" "}
@@ -55,10 +56,10 @@ export default function RestaurantTicket({ order }: RestaurantTicketProps) {
                 <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="bg-rest-primary text-white text-xs uppercase">
-                            <th className="py-2.5 px-3 border-r border-indigo-500 w-12 text-center">N°</th>
-                            <th className="py-2.5 px-4 border-r border-indigo-500">Descripción del Producto</th>
-                            <th className="py-2.5 px-3 border-r border-indigo-500 w-20 text-center">Cant.</th>
-                            <th className="py-2.5 px-3 border-r border-indigo-500 w-28 text-right">Precio Un.</th>
+                            <th className="py-2.5 px-3  w-12 text-center">N°</th>
+                            <th className="py-2.5 px-4 ">Descripción del Producto</th>
+                            <th className="py-2.5 px-3  w-20 text-center">Cant.</th>
+                            <th className="py-2.5 px-3  w-28 text-right">Precio Un.</th>
                             <th className="py-2.5 px-4 w-28 text-right">Monto (Bs)</th>
                         </tr>
                     </thead>
@@ -67,10 +68,10 @@ export default function RestaurantTicket({ order }: RestaurantTicketProps) {
                             const itemSubtotal = item.subTotal ?? (item.quantity * item.price);
                             return (
                                 <tr key={item.id || index} className="align-top hover:bg-indigo-50/30">
-                                    <td className="py-3 px-3 border-r border-indigo-100 text-center font-medium text-gray-600">
+                                    <td className="py-3 px-3 text-center font-medium text-gray-600">
                                         {index + 1}
                                     </td>
-                                    <td className="py-3 px-4 border-r border-indigo-100 space-y-1">
+                                    <td className="py-3 px-4 space-y-1">
                                         <div className="font-bold text-gray-900 text-sm">{item.name}</div>
 
                                         {/* Detalles Internos (cartItemDetail) */}

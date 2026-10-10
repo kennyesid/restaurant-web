@@ -43,4 +43,5 @@ export type { CompanyBranch } from "@/types/branch/companyBranch";
 export type { ConfigService } from "@/types/configService/configService";
 export type { ConfigDataType } from "@/types/configService/configDataType";
 export type { ParsedConfig } from "@/types/configService/parsedConfig";
+export type { Customer } from "@/types/customer/customer";
 

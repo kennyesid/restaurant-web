@@ -19,7 +19,10 @@ class ConfigService {
   private _userId: number = 0;
   private _groupId: number = 0;
   private _logoUrl: string = DEFAULT_LOGO;
-  private _nameCompany: string = "Nombre de la Empresa";
+  private _companyName: string = "Nombre de la Empresa";
+  private _companyNit: string = "";
+  private _companyAddress: string = "";
+  private _companyPhone: string = "";
   private _parameters: ParameterEntity[] = [];
   private _parametersMap: Map<string, ParameterEntity> = new Map();
 
@@ -40,7 +43,10 @@ class ConfigService {
     id: number;
     groupId: number;
     logoUrl?: string;
-    nameCompany?: string;
+    companyName?: string;
+    companyNit?: string;
+    companyAddress?: string;
+    companyPhone?: string;
   }): Promise<void> {
     // 1) Setear el userId ANTES de persistir
     this._userId = user.id;
@@ -49,8 +55,10 @@ class ConfigService {
     // 2) Setear los valores en memoria
     this._groupId = user.groupId ?? 0;
     this._logoUrl = user.logoUrl ?? DEFAULT_LOGO;
-    this._nameCompany = user.nameCompany ?? "Nombre de la Empresa";
-
+    this._companyName = user.companyName ?? "Nombre de la Empresa";
+    this._companyNit = user.companyNit ?? "";
+    this._companyAddress = user.companyAddress ?? "";
+    this._companyPhone = user.companyPhone ?? "";
     // 3) Persistir todo de una sola vez
     await this.persist(this.getCurrentFields());
   }
@@ -71,22 +79,14 @@ class ConfigService {
    * Se llama al arrancar la app (después del login).
    */
   public async initialize(userId: number): Promise<void> {
-    console.log('🔵 initialize llamado con userId:', userId);
-    // Si ya está inicializado con el mismo userId, no hacer nada
-    // if (this._initialized && this._userId === userId) return;
     if (this._initialized && this._userId === userId) {
-      console.log('🔵 Ya inicializado, saltando');
       return;
     }
-    // Si ya hay una inicialización en curso, esperarla
-    // if (this._initializing) return this._initializing;
     if (this._initializing) {
-      console.log('🔵 Inicialización en curso, esperando');
       return this._initializing;
     }
 
     this._userId = userId;
-    console.log('🔵 _userId asignado:', this._userId);
 
     this._initializing = (async () => {
       try {
@@ -112,7 +112,6 @@ class ConfigService {
               this._logoUrl = String(parsed) || DEFAULT_LOGO;
               break;
             default:
-              // Si quieres guardar otras keys dinámicas, podrías tener un Map aquí
               break;
           }
         });
@@ -231,10 +230,6 @@ class ConfigService {
   // GROUP ID
   // =========================================================
 
-  // public async setGroupId(groupId: number): Promise<void> {
-  //   this._groupId = groupId;
-  //   await this.persist(this.getCurrentFields());
-  // }
   public async setGroupId(groupId: number): Promise<void> {
     this._groupId = groupId;
     if (typeof window !== 'undefined') {
@@ -252,10 +247,6 @@ class ConfigService {
     await this.persist(this.getCurrentFields());
   }
 
-  // =========================================================
-  // LOGO
-  // =========================================================
-
   public async setLogoUrl(logoUrl: string): Promise<void> {
     this._logoUrl = logoUrl;
     await this.persist(this.getCurrentFields());
@@ -270,9 +261,19 @@ class ConfigService {
     await this.persist(this.getCurrentFields());
   }
 
-  // =========================================================
-  // PARAMETERS (en memoria, no persistidos aquí)
-  // =========================================================
+  public getCompanyName(): string {
+    return this._companyName;
+  }
+
+  public async setCompanyName(companyName: string): Promise<void> {
+    this._companyName = companyName;
+    await this.persist(this.getCurrentFields());
+  }
+
+  public async clearCompanyName(): Promise<void> {
+    this._companyName = "";
+    await this.persist(this.getCurrentFields());
+  }
 
   public loadParameters(parameters: ParameterEntity[]): void {
     this._parameters = parameters;
@@ -312,10 +313,6 @@ class ConfigService {
     return this._parametersMap.get(code.toLowerCase())?.state ?? false;
   }
 
-  // =========================================================
-  // CLEANUP / INFO
-  // =========================================================
-
   public clearAll(): void {
     this._userId = 0;
     this._groupId = 0;
@@ -335,120 +332,3 @@ class ConfigService {
 }
 
 export const configService = ConfigService.getInstance();
-
-
-// import { ParameterEntity } from "./parameterService";
-
-// // lib/configService.ts
-// class ConfigService {
-//   private static instance: ConfigService;
-//   private _groupId: number = 0;
-//   private _logoUrl: string = "./images/my_own_company/point_dev_solution.png";
-//   private _parameters: ParameterEntity[] = []; // ← Nuevo: almacena la lista completa
-//   private _parametersMap: Map<string, ParameterEntity> = new Map();
-
-//   private constructor() { }
-
-//   public static getInstance(): ConfigService {
-//     if (!ConfigService.instance) {
-//       ConfigService.instance = new ConfigService();
-//     }
-//     return ConfigService.instance;
-//   }
-
-//   public setGroupId(groupId: number) {
-//     this._groupId = groupId;
-//   }
-
-//   public getGroupId(): number {
-//     return this._groupId;
-//   }
-
-//   public clearGroupId() {
-//     this._groupId = 0;
-//   }
-
-//   public setLogoUrl(logoUrl: string) {
-//     this._logoUrl = logoUrl;
-//   }
-
-//   public getLogoUrl(): string {
-//     return this._logoUrl;
-//   }
-
-//   public clearLogoUrl() {
-//     this._logoUrl = "";
-//   }
-
-//   /**
-//    * Carga la lista de parámetros y la guarda en memoria.
-//    * Llama a este método al inicio de la aplicación o después de cambiar de grupo.
-//    */
-//   public loadParameters(parameters: ParameterEntity[]): void {
-//     this._parameters = parameters;
-//     // Construir mapa para búsqueda rápida por código (case-insensitive)
-//     this._parametersMap.clear();
-//     for (const param of parameters) {
-//       this._parametersMap.set(param.code.toLowerCase(), param);
-//     }
-//   }
-
-//   /**
-//    * Obtiene todos los parámetros del grupo actual.
-//    */
-//   public getParameters(): ParameterEntity[] {
-//     return this._parameters;
-//   }
-
-//   /**
-//    * Obtiene un parámetro por su código (case-insensitive).
-//    * Retorna undefined si no existe.
-//    */
-//   public getParameterByCode(code: string): ParameterEntity | undefined {
-//     return this._parametersMap.get(code.toLowerCase());
-//   }
-
-//   /**
-//    * Obtiene el valor de un parámetro por su código.
-//    * Retorna el valor o null si no existe.
-//    */
-//   public getParameterValue(code: string): string | null {
-//     return this._parametersMap.get(code.toLowerCase())?.value ?? null;
-//   }
-
-//   /**
-//    * Obtiene los parámetros filtrados por groupKey.
-//    */
-//   public getParametersByGroupKey(groupKey: string): ParameterEntity[] {
-//     return this._parameters.filter(
-//       (p) => p.groupKey === groupKey && p.state
-//     );
-//   }
-
-//   /**
-//    * Obtiene los parámetros del grupo actual (groupId).
-//    */
-//   public getParametersByGroupId(groupId?: number): ParameterEntity[] {
-//     const targetGroupId = groupId ?? this._groupId;
-//     return this._parameters.filter(
-//       (p) => p.groupId === targetGroupId && p.state
-//     );
-//   }
-
-//   /**
-//    * Limpia los parámetros en memoria (útil al cerrar sesión o cambiar de entorno).
-//    */
-//   public clearParameters(): void {
-//     this._parameters = [];
-//     this._parametersMap.clear();
-//   }
-
-//   /**
-//    * Verifica si un parámetro está activo.
-//    */
-//   public isParameterActive(code: string): boolean {
-//     return this._parametersMap.get(code.toLowerCase())?.state ?? false;
-//   }
-// }
-
-// export const configService = ConfigService.getInstance();

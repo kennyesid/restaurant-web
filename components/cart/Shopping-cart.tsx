@@ -119,9 +119,13 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
       if (storedAmountPaid !== undefined && storedAmountPaid > 0) setAmountPaid(storedAmountPaid);
       if (storedUserCustomerName || storedUserDocument) {
         setSelectedClient({
-          id: 1,
-          fullName: storedUserCustomerName || "S/N",
-          nit: storedUserDocument || "0",
+          // id: 1,
+          // fullName: storedUserCustomerName || "S/N",
+          // nit: storedUserDocument || "0",
+          id: 0,           // 👈 0 = cliente nuevo, no existe aún
+          full_name: "",
+          nit: "",
+          phone: "",
         });
       }
     }
@@ -351,6 +355,8 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
         onSaleCompleted?.();
         return;
       }
+
+      console.log('SAVE_TO_DATABASE :: finalSaleData:: ' + JSON.stringify(finalSaleData));
 
       setSaleData(finalSaleData);
       setIsTicketModalOpen(true);
