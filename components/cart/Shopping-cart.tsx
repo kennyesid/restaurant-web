@@ -217,29 +217,30 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
     }
     setIsProcessing(true);
     try {
-      if (selectedClient) {
-        if (selectedClient.id === 0) {
-          const selectedClientResponse = await createUser({
-            username: selectedClient.name,
-            password: "",
-            fullName: `${selectedClient.name} ${selectedClient.last_name || ""} ${selectedClient.second_last_name || ""}`,
-            address: selectedClient.address || "S/N",
-            document: selectedClient.identity || "S/N",
-            email: selectedClient.email || "S/N",
-            phone: selectedClient.phone || "S/N",
-            roleId: 1,
-            state: true,
-            // nit: selectedClient.identity,
-            avatarUrl: "S/N",
-            branchId: 1,
-            groupId: user?.groupId ?? 1,
-            groupCode: user?.groupCode ?? "",
-          });
-          userSendId = selectedClientResponse.id;
-        } else {
-          userSendId = selectedClient.id;
-        }
-      }
+      // if (selectedClient) {
+      // CHANGE USER
+      // if (selectedClient.id === 0) {
+      //   const selectedClientResponse = await createUser({
+      //     username: selectedClient.name,
+      //     password: "",
+      //     fullName: `${selectedClient.name} ${selectedClient.last_name || ""} ${selectedClient.second_last_name || ""}`,
+      //     address: selectedClient.address || "S/N",
+      //     document: selectedClient.identity || "S/N",
+      //     email: selectedClient.email || "S/N",
+      //     phone: selectedClient.phone || "S/N",
+      //     roleId: 1,
+      //     state: true,
+      //     // nit: selectedClient.identity,
+      //     avatarUrl: "S/N",
+      //     branchId: 1,
+      //     groupId: user?.groupId ?? 1,
+      //     groupCode: user?.groupCode ?? "",
+      //   });
+      //   userSendId = selectedClientResponse.id;
+      // } else {
+      //   userSendId = selectedClient.id;
+      // }
+      // }
 
       const updatedItems = await Promise.all(
         items.map(async (currentItem) => {
@@ -344,7 +345,7 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
           userId: user?.id || 0,
           groupId: user?.groupId || 0,
           userName: user?.fullName,
-          userCustomerId: 1,
+          userCustomerId: selectedClient?.id ?? 0,
           userCustomerName: selectedClient?.full_name ?? "S/N",
           userDocument: selectedClient?.identity ?? "0",
           orderNumber: numeroOrdenCalculado,

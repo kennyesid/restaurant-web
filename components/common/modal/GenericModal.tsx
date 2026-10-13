@@ -327,11 +327,11 @@ export function GenericModal({
     setIsSavingCustomer(true);
     try {
       const newCustomer = await createCustomer({
-        groupId: 1,
-        name: nameToSave,
+        name: nameToSave, // O asigna full_name aquí si corresponde
+        full_name: nameToSave,
         identity: selectedClient?.identity?.trim() || undefined,
         phone: selectedClient?.phone?.trim() || undefined,
-        state: true,
+        state: true, // 👈 Requerido por la interfaz
       });
 
       if (newCustomer) {

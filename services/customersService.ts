@@ -44,7 +44,7 @@ export async function getCustomerByIdentity(identity: string): Promise<Customer 
 export async function createCustomer(
     customer: Omit<Customer, 'id' | 'createdAt' | 'updatedAt'>
 ): Promise<Customer> {
-    console.log("createCustomer: ", JSON.stringify(customer));
+    // console.log("createCustomer: ", JSON.stringify(customer));
     return customerService.create(customer);
 }
 
