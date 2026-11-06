@@ -19,7 +19,7 @@ import {
     RotateCcw,
     CreditCard
 } from "lucide-react";
-import { Branch, BranchType, CompanyBranch, ToastType } from "@/types";
+import { Branch, BranchType, CompanyBranch, Sale, ToastType } from "@/types";
 import {
     getBranches,
     createBranch,
@@ -41,6 +41,8 @@ import { AlertVariant } from "@/types/enum/alertVariant";
 import { ResponsiveModal } from "@/components/common/modal/ResponsiveModal";
 import CustomNotification from "@/components/common/toast/CustomNotification";
 import { toast } from "sonner";
+import { printKitchenTicket } from "@/utils/printKitchenTicket";
+import { printKitchenTicketV2 } from "@/utils/printKitchenTicketV2";
 
 const BOLIVIAN_DEPARTMENTS = [
     "La Paz",
@@ -525,6 +527,16 @@ export default function BranchesPage() {
         },
     ];
 
+    function doSomething() {
+        // alert('pendejo');
+        // window.print();
+        const finalSaleData = ({ "detail": [{ "id": 227, "name": "Waffle Clásico", "price": 5, "imageUrl": "./images/product/waffles/waffle_clasic.jpg", "categoryId": 7, "productDetailProduct": [], "productId": 227, "quantity": 1, "subTotal": 5 }, { "id": 230, "name": "Sándwich Clásico", "price": 3, "imageUrl": "./images/product/sandwitch/sandwitch_clasic.jpg", "categoryId": 7, "productDetailProduct": [], "productId": 230, "quantity": 1, "subTotal": 3 }, { "id": 231, "name": "Empanada de Queso", "price": 3, "imageUrl": "./images/product/frituras/empanada_de_queso.jpg", "categoryId": 7, "productDetailProduct": [], "productId": 231, "quantity": 1, "subTotal": 3 }, { "id": 232, "name": "Helado Simple", "price": 3, "imageUrl": "./images/product/ice_cream/ice_cream_simple.avif", "categoryId": 9, "productDetailProduct": [], "productId": 232, "quantity": 1, "subTotal": 3 }, { "id": 233, "name": "Helado Triple", "price": 5, "imageUrl": "./images/product/ice_cream/ice_cream_triple.webp", "categoryId": 9, "productDetailProduct": [], "productId": 233, "quantity": 1, "subTotal": 5 }, { "id": 238, "name": "Pipoca de Pollo Económico", "price": 10, "imageUrl": "./images/product/chiken/pipoca_economica.jpg", "categoryId": 8, "productDetailProduct": [], "productId": 238, "quantity": 1, "subTotal": 10 }], "paymentType": "cash", "userId": 6, "groupId": 2, "userName": "Yesid Alejandro Sacaca Carrasco", "userCustomerId": 0, "userCustomerName": "", "userDocument": "", "orderNumber": 3, "orderStatus": 1, "tenantId": 1, "state": true, "total": 29, "amountPaid": 0, "changeReturned": 0, "orderType": "PARA MESA", "table": 1, "salePaid": true, "orderStatusName": "ENVIADO" }) as unknown as Sale;
+        printKitchenTicketV2(
+            finalSaleData,
+            "LA COCINA DE YESHUA"
+        );
+    }
+
     return (
         <div className="space-y-6">
             <PageHeader
@@ -545,6 +557,10 @@ export default function BranchesPage() {
             {/* TOOLBAR DE FILTROS Y RESUMEN (Mismo diseño exacto de Inventario) */}
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
                 {/* PANEL INFORMATIVO (1 columna en lg) */}
+                {/* BORRAR TEST */}
+                <div>
+                    <ButtonGeneric onClick={doSomething}>Do it something</ButtonGeneric>
+                </div>
                 <div className="lg:col-span-1">
                     <div className="relative overflow-hidden rounded-lg p-5 text-white shadow-lg bg-gradient-to-br from-[#052A3D] via-[#0b3f5c] to-[#052A3D]">
                         <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>

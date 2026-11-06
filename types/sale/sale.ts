@@ -3,6 +3,7 @@ import { OrderStatusEnum } from "@/types/enum/orderStatusEnum";
 import { PaymentTypeEnum } from "@/types/enum/paymentTypeEnum";
 import { User } from "../user/user";
 import { OrderTypeEnum } from "../enum/orderTypeEnum";
+import { Customer } from "../customer/customer";
 
 export interface Sale {
   id: number;
@@ -13,7 +14,7 @@ export interface Sale {
   userDocument?: string;
   user?: User;
   userCustomerId?: number;
-  userCustomer?: User;
+  userCustomer?: Customer; // aca estaba User
   userCustomerName?: string;
   amountPaid?: number;
   changeReturned?: number;

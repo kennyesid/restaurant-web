@@ -49,6 +49,9 @@ import { ProductFittingsService } from "@/services/productFittingsService";
 import { getProductsByMainId } from "@/services/productByProducts";
 import { getOrderTypes } from "@/services/parameter/orderTypeSendService";
 import { configService } from "@/services/configService";
+import { buildKitchenTicket } from "@/utils/buildKitchenTicket";
+import { printKitchenTicket } from "@/utils/printKitchenTicket";
+import { printKitchenTicketV2 } from "@/utils/printKitchenTicketV2";
 
 export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
   const dispatch = useAppDispatch();
@@ -60,7 +63,7 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
   const [orderType, setOrderType] = useState<OrderTypeEnum>(
     OrderTypeEnum.CONSUMO_LOCAL,
   );
-  const [formReason, setFormReason] = useState("");
+  // const [formReason, setFormReason] = useState("");
   const [formModifiedPrice, setFormModifiedPrice] = useState<number | "">("");
   const [showTicket, setShowTicket] = useState(false);
   const [createdSale, setCreatedSale] = useState<Sale | null>(null);
@@ -217,31 +220,6 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
     }
     setIsProcessing(true);
     try {
-      // if (selectedClient) {
-      // CHANGE USER
-      // if (selectedClient.id === 0) {
-      //   const selectedClientResponse = await createUser({
-      //     username: selectedClient.name,
-      //     password: "",
-      //     fullName: `${selectedClient.name} ${selectedClient.last_name || ""} ${selectedClient.second_last_name || ""}`,
-      //     address: selectedClient.address || "S/N",
-      //     document: selectedClient.identity || "S/N",
-      //     email: selectedClient.email || "S/N",
-      //     phone: selectedClient.phone || "S/N",
-      //     roleId: 1,
-      //     state: true,
-      //     // nit: selectedClient.identity,
-      //     avatarUrl: "S/N",
-      //     branchId: 1,
-      //     groupId: user?.groupId ?? 1,
-      //     groupCode: user?.groupCode ?? "",
-      //   });
-      //   userSendId = selectedClientResponse.id;
-      // } else {
-      //   userSendId = selectedClient.id;
-      // }
-      // }
-
       const updatedItems = await Promise.all(
         items.map(async (currentItem) => {
           // Si no es categoría 6, devolvemos el ítem tal cual
@@ -388,7 +366,7 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
         return;
       }
 
-      // console.log('SAVE_TO_DATABASE :: finalSaleData:: ' + JSON.stringify(finalSaleData));
+      console.log('SAVE_TO_DATABASE :: finalSaleData:: ' + JSON.stringify(finalSaleData));
 
       setSaleData(finalSaleData);
       setIsTicketModalOpen(true);
@@ -437,18 +415,26 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
         //   updatedAt: DateUtils.obtenerFechaBoliviaISO(),
         // };
 
-        const urlImpresion = await parameterService.obtenerValorUrl(
-          "API_PRINT_URL",
-          "http://localhost/restauranteapi/api/Print/PrintRestaurant",
+        printKitchenTicketV2(
+          finalSaleData,
+          "LA COCINA DE YESHUA"
         );
 
-        // const urlImpresion = "http://localhost:5182/api/Print/PrintRestaurant";
+        // INICIO PARA LA IMPRESION
+        // const urlImpresion = await parameterService.obtenerValorUrl(
+        //   "API_PRINT_URL",
+        //   "http://localhost/restauranteapi/api/Print/PrintRestaurant",
+        // );
 
-        const response = await ApiService.post(
-          urlImpresion,
-          // printPayload,
-          finalSaleData
-        );
+        // // const urlImpresion = "http://localhost:5182/api/Print/PrintRestaurant";
+
+        // const response = await ApiService.post(
+        //   urlImpresion,
+        //   // printPayload,
+        //   finalSaleData
+        // );
+        // FIN PARA LA IMPRESION
+
       } catch (printError) {
         console.error("Error en el servicio de impresión física:", printError);
         toast.error(
@@ -486,7 +472,8 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
     }
 
     setSelectedOrderTypeSend(cartDetail?.orderTypeSend ?? null);
-    setFormReason(cartDetail?.reasonModification ?? "");
+    // ROJO
+    // setFormReason(cartDetail?.reasonModification ?? "");
     setSelectedDishIndex(cartDetail);
   };
 
@@ -508,7 +495,9 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
     const updatedPlate: CartItemDetail = {
       ...currentPlate,
       productDetailProduct: selectedDishIndex?.productDetailProduct,
-      reasonModification: formReason || currentPlate.reasonModification,
+      // ROJO
+      // reasonModification: formReason || currentPlate.reasonModification,
+      reasonModification: currentPlate.reasonModification,
       orderTypeSend: selectedOrderTypeSend,
       completed: selectedDishIndex?.productDetailProduct?.some((p: any) => p.selected === true) ?? true,
       selected: true,
@@ -518,8 +507,10 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
     setPromoRows(updatedRows);
     setSelectedDishIndex(null);
     setOpenDish(false);
-    setFormReason("");
+    // ROJO
+    // setFormReason("");
     setSelectedOrderTypeSend(null);
+    console.log("updatedPlate :: " + JSON.stringify(promoRows));
     toast.success("Productos agregados al plato correctamente.");
   };
 
@@ -664,7 +655,8 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
       setOpenDish(true)
     }
     setIsPromoModalOpen(true);
-    setFormReason(initialDetails[0]?.reasonModification ?? "");
+    // ROJO
+    // setFormReason(initialDetails[0]?.reasonModification ?? "");
     setFormModifiedPrice(initialDetails[0]?.modifiedSubtotal ?? "");
   };
 
@@ -700,9 +692,13 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
 
         const sendLabel = isParaLlevar ? "Para Llevar" : "En Mesa";
 
-        return (
-          <div className="flex flex-col gap-1 items-start max-w-[140px]">
+        // Filtramos los subproductos seleccionados que tengan un comentario escrito
+        const productComments = item.productDetailProduct?.filter(
+          (detail: any) => detail.selected === true && detail.reasonModification && detail.reasonModification.trim() !== ""
+        );
 
+        return (
+          <div className="flex flex-col gap-1.5 items-start max-w-[160px]">
             {type ? (
               <span
                 className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide ${isParaLlevar
@@ -716,17 +712,68 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
               <span className="text-slate-300 italic text-xs">-</span>
             )}
 
+            {/* Observación general del plato */}
             <span className="text-slate-600 font-medium text-xs break-words leading-tight">
               {item.reasonModification ? (
                 item.reasonModification
               ) : (
-                <span className="text-slate-300 italic">Sin obs.</span>
+                <span className="text-slate-300 italic">Sin obs. general</span>
               )}
             </span>
+
+            {/* Listado de comentarios específicos de cada producto/subproducto */}
+            {productComments && productComments.length > 0 && (
+              <div className="flex flex-col gap-1 mt-1 pt-1 border-t border-slate-100 w-full">
+                {productComments.map((prod: any) => (
+                  <div key={prod.id || prod.productId} className="text-[11px] text-slate-500 leading-tight">
+                    <span className="font-semibold text-slate-700">{prod.name}:</span>{" "}
+                    <span className="italic text-amber-700">"{prod.reasonModification}"</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         );
       },
     }
+    // {
+    //   header: "Observacion",
+    //   accessor: (item: CartItemDetail) => {
+    //     const type = item.orderTypeSend;
+    //     const isParaLlevar =
+    //       type &&
+    //       (type.toUpperCase().includes("LLEVAR") ||
+    //         type.toUpperCase() === "PARA_LLEVAR");
+
+    //     const sendLabel = isParaLlevar ? "Para Llevar" : "En Mesa";
+
+    //     return (
+    //       <div className="flex flex-col gap-1 items-start max-w-[140px]">
+
+    //         {type ? (
+    //           <span
+    //             className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide ${isParaLlevar
+    //               ? "bg-orange-100 text-orange-700 border border-orange-200"
+    //               : "bg-blue-100 text-blue-700 border border-blue-200"
+    //               }`}
+    //           >
+    //             {sendLabel}
+    //           </span>
+    //         ) : (
+    //           <span className="text-slate-300 italic text-xs">-</span>
+    //         )}
+
+    //         <span className="text-slate-600 font-medium text-xs break-words leading-tight">
+    //           {item.reasonModification ? (
+    //             item.reasonModification
+    //           ) : (
+    //             <span className="text-slate-300 italic">Sin obs.</span>
+    //           )}
+    //         </span>
+    //       </div>
+    //     );
+    //   },
+    // }
   ];
 
   const handleSelect = (typeCode: string) => {
@@ -735,6 +782,21 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
     } else {
       setSelectedOrderTypeSend(typeCode);
     }
+  };
+
+  const handlePlateCommentChange = (productId: number, comment: string) => {
+    setSelectedDishIndex((prev) => {
+      if (!prev) return prev;
+
+      return {
+        ...prev,
+        productDetailProduct: prev.productDetailProduct?.map((product) =>
+          product.id === productId
+            ? { ...product, reasonModification: comment }
+            : product
+        ),
+      };
+    });
   };
 
   return (
@@ -1008,7 +1070,7 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
 
                     {/* SECCIÓN IZQUIERDA (6 de 12): Comentario + Botones */}
                     <div className="col-span-12 md:col-span-6 flex flex-col gap-3">
-                      {/* Comentario */}
+                      {/* Comentario 
                       <div className="flex flex-col gap-1 w-full">
                         <label className="text-xs text-slate-500 font-medium">
                           Comentario:
@@ -1021,7 +1083,7 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
                           className="w-full p-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-yellow-400 text-sm text-slate-700 h-[38px]"
                         />
                       </div>
-
+*/}
                       {/* Botones orderTypeSendList */}
                       <div className="flex gap-2 w-full">
                         {orderTypeSendList.map((type) => {
@@ -1104,58 +1166,73 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
                     {/* SECCIÓN OPEN DISH (Ocupa las 12 columnas debajo) */}
                     {openDish && (
                       <div className="col-span-12 flex flex-wrap justify-center gap-3 my-1 border-t border-gray-100 pt-3">
-                        {selectedDishIndex?.productDetailProduct?.map((product) => (
-                          <button
-                            key={product.id}
-                            onClick={() => handleSelectProductForDish(product)}
-                            className={`group relative flex flex-col items-center p-0 rounded-xl transition-all border text-center w-25 h-25 ${product.selected
-                              ? "bg-blue-50/50 border-blue-500 shadow-sm ring-1 ring-blue-500"
-                              : "bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300"
-                              }`}
-                          >
-                            <div
-                              className={`relative w-full aspect-square rounded-xl overflow-hidden border-2 transition-all ${product.selected
-                                ? "border-green-500 ring-2 ring-green-300 shadow-lg"
-                                : "border-gray-200 opacity-60 hover:opacity-100"
+                        {selectedDishIndex?.productDetailProduct?.map((product, index) => (
+                          <div key={index} className="flex flex-col">
+                            <button
+                              key={product.id}
+                              onClick={() => handleSelectProductForDish(product)}
+                              className={`group relative flex flex-col items-center p-0 rounded-xl transition-all border text-center w-25 h-25 ${product.selected
+                                ? "bg-blue-50/50 border-blue-500 shadow-sm ring-1 ring-blue-500"
+                                : "bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300"
                                 }`}
                             >
-                              <Image
-                                src={
-                                  product.imageUrl || "/images/others/select-dish.avif"
-                                }
-                                alt={product.name ?? ""}
-                                fill
-                                className={`object-cover transition ${product.selected
-                                  ? "opacity-100 saturate-100"
-                                  : "opacity-40 grayscale"
+                              <div
+                                className={`relative w-full aspect-square rounded-xl overflow-hidden border-2 transition-all ${product.selected
+                                  ? "border-green-500 ring-2 ring-green-300 shadow-lg"
+                                  : "border-gray-200 opacity-60 hover:opacity-100"
                                   }`}
-                              />
-                              <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/70 via-black/40 to-transparent">
-                                <span
-                                  className={`block text-base font-medium text-center text-white line-clamp-2 ${product.selected ? "font-semibold" : ""
+                              >
+                                <Image
+                                  src={
+                                    product.imageUrl || "/images/others/select-dish.avif"
+                                  }
+                                  alt={product.name ?? ""}
+                                  fill
+                                  className={`object-cover transition ${product.selected
+                                    ? "opacity-100 saturate-100"
+                                    : "opacity-40 grayscale"
                                     }`}
-                                >
-                                  {product.name}
-                                </span>
-                              </div>
-                              {product.selected && (
-                                <div className="absolute top-1.5 right-1.5 bg-green-500 text-white rounded-full p-1 shadow-md z-10">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-3 w-3"
-                                    viewBox="0 0 20 20"
-                                    fill="currentColor"
+                                />
+                                <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/70 via-black/40 to-transparent">
+                                  <span
+                                    className={`block text-base font-medium text-center text-white line-clamp-2 ${product.selected ? "font-semibold" : ""
+                                      }`}
                                   >
-                                    <path
-                                      fillRule="evenodd"
-                                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                      clipRule="evenodd"
-                                    />
-                                  </svg>
+                                    {product.name}
+                                  </span>
                                 </div>
-                              )}
+                                {product.selected && (
+                                  <>
+                                    <div className="absolute top-1.5 right-1.5 bg-green-500 text-white rounded-full p-1 shadow-md z-10">
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        className="h-3 w-3"
+                                        viewBox="0 0 20 20"
+                                        fill="currentColor"
+                                      >
+                                        <path
+                                          fillRule="evenodd"
+                                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                          clipRule="evenodd"
+                                        />
+                                      </svg>
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            </button>
+                            <div className="w-25 pt-2">
+                              <input
+                                type="text"
+                                value={product.reasonModification ?? ""}
+                                onChange={(e) =>
+                                  handlePlateCommentChange(product.id, e.target.value)
+                                }
+                                placeholder={`Comentario `}
+                                className="w-full px-2 py-1.5 text-xs text-slate-700 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400"
+                              />
                             </div>
-                          </button>
+                          </div>
                         ))}
                       </div>
                     )}

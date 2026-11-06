@@ -26,34 +26,4 @@ export interface Customer {
     createdAt: string; // Timestamp en formato ISO string
     updatedAt: string; // Timestamp en formato ISO string
     full_name?: string | null;
-    // id: number;
-    // groupId?: number;
-    // name: string;
-    // lastName?: string;
-    // secondLastName?: string;
-    // full_name?: string;
-    // identity?: string;
-    // identityType?: IdentityType;
-
-    // // Contacto
-    // phone?: string;
-    // phoneSecondary?: string;
-    // email?: string;
-    // address?: string;
-
-    // // Datos adicionales
-    // birthDate?: string | null;
-    // gender?: string | null;
-    // notes?: string;
-
-    // // Campos de negocio
-    // totalOrders?: number;
-    // totalSpent?: number;
-    // lastOrderDate?: string | null;
-    // isFrequent?: boolean;
-
-    // // Auditoría
-    // state: boolean;
-    // createdAt: string;
-    // updatedAt: string;
 }
