@@ -95,6 +95,7 @@ export default function KitchenPage() {
       setLoading(true);
       const response = await getAllSalesWithDetailsComboChef();
       setSales(response?.contenido ?? []);
+      console.log("verificacion: ", JSON.stringify(response));
     } catch (error) {
       console.error("Error cargando pedidos:", error);
       toast.error("Ocurrió un error al cargar la cola de cocina");
@@ -462,9 +463,11 @@ export default function KitchenPage() {
                                     className={`font-bold text-lg uppercase ${isTable ? "text-sky-300" : "text-slate-900"
                                       }`}
                                   >
-                                    {plate.name}
-                                    {plate.reasonModification &&
-                                      ` (${plate.reasonModification})`}
+                                    {/* {plate.name} */}
+                                    ------------------
+                                    {/* // ROJO */}
+                                    {/* {plate.reasonModification &&
+                                      ` (${plate.reasonModification})`} */}
                                   </div>
 
                                   <div className="mt-1 space-y-1">
@@ -480,7 +483,11 @@ export default function KitchenPage() {
                                         >
                                           •
                                         </span>
-                                        <span>{product.name}</span>
+                                        <span>{product.name}</span> {product.reasonModification && (
+                                          <p className="ml-1 text-gray-700 bg-white px-1 rounded border ">
+                                            {product.reasonModification}
+                                          </p>
+                                        )}
                                       </div>
                                     ))}
                                   </div>
@@ -502,7 +509,7 @@ export default function KitchenPage() {
                             : "bg-slate-50 border-slate-400 text-slate-900"
                             }`}
                         >
-                          <div
+                          {/* <div
                             className={`font-black text-lg uppercase tracking-wider ${isTable ? "text-sky-400" : "text-slate-950"
                               }`}
                           >
@@ -517,7 +524,7 @@ export default function KitchenPage() {
                                   {` - ${onlyreason.reasonModification ?? null}`}
                                 </span>
                               )))}
-                          </div>
+                          </div> */}
 
                           {group.reasons.map((reason) => (
                             <div
@@ -536,7 +543,11 @@ export default function KitchenPage() {
                                     >
                                       {item.quantity}x
                                     </span>
-                                    <span>{item.name}</span>
+                                    <span>{item.name}</span> {item.reasonModification && (
+                                      <p className="text-gray-700 bg-white px-1 rounded border">
+                                        {item.reasonModification}
+                                      </p>
+                                    )}
                                   </div>
                                 ))}
                               </div>

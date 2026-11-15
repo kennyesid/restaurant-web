@@ -232,7 +232,7 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
 
           // 3. Si NO tiene una configuración previa, generamos la estructura por defecto
           if (!hasSelectedProducts) {
-            console.log("Configurando productos por defecto para la promoción/combo...");
+            // console.log("Configurando productos por defecto para la promoción/combo...");
 
             // Obtener los productos dependientes del plato principal
             const productByProducts: Product[] = await getProductsByMainId(currentItem.productId);
@@ -661,27 +661,27 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
   };
 
   const promoColumns: Column<any>[] = [
+    // {
+    //   header: "Producto",
+    //   accessor: (item: CartItemDetail) => (
+    //     <div className="space-y-1">
+    //       <div className="font-semibold">{item.name}</div>
+    //       {item.productDetailProduct
+    //         ?.filter((detail: any) => detail.selected === true)
+    //         .map((detail: any) => (
+    //           <div key={detail.id || `${item.id}-${detail.productId}`} className="ml-4 text-xs text-slate-500">
+    //             • {detail.name}
+    //           </div>
+    //         ))}
+    //     </div>
+    //   ),
+    // },
+    // {
+    //   header: "Cant",
+    //   accessor: (item) => (<span className="font-semibold">{item.quantity} u</span>),
+    // },
     {
       header: "Producto",
-      accessor: (item: CartItemDetail) => (
-        <div className="space-y-1">
-          <div className="font-semibold">{item.name}</div>
-          {item.productDetailProduct
-            ?.filter((detail: any) => detail.selected === true)
-            .map((detail: any) => (
-              <div key={detail.id || `${item.id}-${detail.productId}`} className="ml-4 text-xs text-slate-500">
-                • {detail.name}
-              </div>
-            ))}
-        </div>
-      ),
-    },
-    {
-      header: "Cant",
-      accessor: (item) => (<span className="font-semibold">{item.quantity} u</span>),
-    },
-    {
-      header: "Observacion",
       accessor: (item: CartItemDetail) => {
         // Evaluación del tipo de envío
         const type = item.orderTypeSend;
@@ -693,12 +693,16 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
         const sendLabel = isParaLlevar ? "Para Llevar" : "En Mesa";
 
         // Filtramos los subproductos seleccionados que tengan un comentario escrito
+        // const productComments = item.productDetailProduct?.filter(
+        //   (detail: any) => detail.selected === true && detail.reasonModification && detail.reasonModification.trim() !== ""
+        // );
         const productComments = item.productDetailProduct?.filter(
-          (detail: any) => detail.selected === true && detail.reasonModification && detail.reasonModification.trim() !== ""
+          (detail: any) => detail.selected === true
         );
 
         return (
           <div className="flex flex-col gap-1.5 items-start max-w-[160px]">
+            <div className="font-semibold">{item.name}</div>
             {type ? (
               <span
                 className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide ${isParaLlevar
@@ -709,32 +713,52 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
                 {sendLabel}
               </span>
             ) : (
-              <span className="text-slate-300 italic text-xs">-</span>
+              // <span className="text-slate-300 italic text-xs">-</span>
+              <></>
             )}
 
             {/* Observación general del plato */}
-            <span className="text-slate-600 font-medium text-xs break-words leading-tight">
+            {/* <span className="text-slate-600 font-medium text-xs break-words leading-tight">
               {item.reasonModification ? (
                 item.reasonModification
               ) : (
-                <span className="text-slate-300 italic">Sin obs. general</span>
+                <></>
               )}
-            </span>
+            </span> */}
 
             {/* Listado de comentarios específicos de cada producto/subproducto */}
-            {productComments && productComments.length > 0 && (
-              <div className="flex flex-col gap-1 mt-1 pt-1 border-t border-slate-100 w-full">
+            {/* {productComments && productComments.length > 0 && (
+              <div className="flex flex-col gap-1 w-full">
                 {productComments.map((prod: any) => (
                   <div key={prod.id || prod.productId} className="text-[11px] text-slate-500 leading-tight">
-                    <span className="font-semibold text-slate-700">{prod.name}:</span>{" "}
+                    <span className="font-semibold text-slate-700">• {prod.name}:</span>{" "}
                     <span className="italic text-amber-700">"{prod.reasonModification}"</span>
                   </div>
                 ))}
               </div>
-            )}
+            )} */}
+            {
+              <div className="flex flex-col gap-1 w-full">
+                {productComments?.map((prod: any) => (
+                  <div key={prod.id || prod.productId} className="text-[11px] text-slate-500 leading-tight">
+                    <span className="font-semibold text-slate-700">• {prod.name}</span>{" "}
+                    {/* <span className="italic text-blue">{prod.reasonModification}</span> */}
+                    {prod.reasonModification && (
+                      <p className="ml-1 text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100/50 inline-block mt-1">
+                        {prod.reasonModification}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            }
           </div>
         );
       },
+    },
+    {
+      header: "Cant",
+      accessor: (item) => (<span className="font-semibold">{item.quantity} u</span>)
     }
     // {
     //   header: "Observacion",

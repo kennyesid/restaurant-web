@@ -514,6 +514,11 @@ export function GenericModal({
                                         <div className="flex items-center gap-2">
                                           <span className="text-green-600">•</span>
                                           <span>{product.name}</span>
+                                          {product.reasonModification && (
+                                            <p className="ml-1 text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100/50 inline-block mt-1">
+                                              {product.reasonModification}
+                                            </p>
+                                          )}
                                         </div>
                                       </div>
                                     </td>

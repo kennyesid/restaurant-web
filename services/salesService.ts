@@ -592,24 +592,6 @@ export async function getSalesWithDetailsByDateRange(
   try {
     const groupId = configService.getGroupId();
 
-    // const start = new Date(startDateStr);
-    // start.setHours(0, 0, 0, 0);
-
-    // const end = new Date(endDateStr);
-    // end.setHours(23, 59, 59, 999);
-
-    // const { data: sales, error: salesError } = await supabase
-    //   .from("sales")
-    //   .select("*")
-    //   .eq("groupId", groupId)
-    //   .eq("state", true)
-    //   .eq("salePaid", true)
-    //   .gte("createdAt", start.toISOString())
-    //   .lte("createdAt", end.toISOString())
-    //   .order("createdAt", { ascending: false });
-
-    // Si startDateStr = "2026-09-16" y endDateStr = "2026-09-16"
-
     const startStr = `${startDateStr} 00:00:00`;
 
     const endDate = new Date(endDateStr);
@@ -723,6 +705,9 @@ export async function getSalesWithDetailsByDateRange(
         code: detail.code,
         displayOrder: detail.displayOrder,
         piecesOfChicken: detail.piecesOfChicken,
+        // ROJO
+        reasonModification: detail.reasonModification,
+
         createdAt: detail.createdAt,
         updatedAt: detail.updatedAt,
         selected: detail.selected,
@@ -1132,7 +1117,8 @@ export async function getAllSalesWithDetailsComboChef(): Promise<RespuestaGeneri
           modified: detail.modified,
           subTotal: 0,
           modifiedSubtotal: detail.modifiedSubtotal,
-          reasonModification: detail.reasonModification,
+          // rojo
+          // reasonModification: detail.reasonModification,
           orderTypeSend: detail.orderTypeSend,
           imageUrl: "",
           completed: true,
@@ -1161,6 +1147,8 @@ export async function getAllSalesWithDetailsComboChef(): Promise<RespuestaGeneri
         code: detail.code,
         displayOrder: detail.displayOrder,
         piecesOfChicken: detail.piecesOfChicken,
+        //ROJO
+        reasonModification: detail.reasonModification,
         createdAt: detail.createdAt,
         updatedAt: detail.updatedAt,
         selected: detail.selected,
@@ -1733,7 +1721,8 @@ export async function createSaleCombo(
                   quantity: 1,
                   modified: plate.modified,
                   modifiedSubtotal: plate.modifiedSubtotal,
-                  reasonModification: plate.reasonModification,
+                  // reasonModification: plate.reasonModification,
+                  reasonModification: product.reasonModification,
                   orderTypeSend: plate.orderTypeSend,
                   // isPromotion: product.isPromotion,
                   // isCountable: true,
@@ -2478,7 +2467,7 @@ export function transformKitchenPreparation(
   sales: any[]
 ): KitchenPreparationGroup[] {
   const groups = new Map<string, KitchenPreparationGroup>();
-  console.log("sales: ", JSON.stringify(sales));
+  console.log("sales-review: ", JSON.stringify(sales));
   for (const sale of sales) {
     for (const detail of sale.detail) {
       if (!detail.cartItemDetail || detail.cartItemDetail.length === 0) {
@@ -2512,32 +2501,44 @@ export function transformKitchenPreparation(
         });
         continue;
       }
+
       for (const plate of detail.cartItemDetail) {
+        // 👇 Este se queda fuera, porque orderTypeSend sigue en el plate
         const orderTypeSend = plate.orderTypeSend ?? "";
-        const reason = plate.reasonModification?.trim() || null;
-        const key = `${orderTypeSend}__${reason}`;
-        if (!groups.has(key)) {
-          groups.set(key, {
-            orderTypeSend,
-            orderTypeGlobal: sale.orderType,
-            reasons: []
-          });
-        }
-        const group = groups.get(key)!;
-        let reasonGroup = group.reasons.find(
-          r => r.reasonModification === reason
-        );
-        if (!reasonGroup) {
-          reasonGroup = {
-            reasonModification: reason,
-            items: []
-          };
-          group.reasons.push(reasonGroup);
-        }
+
         for (const product of plate.productDetailProduct) {
+          // 👇 Ahora el reason se toma del PRODUCTO, no del plate
+          const reason = product.reasonModification?.trim() || null;
+
+          const key = `${orderTypeSend}__${reason}`;
+
+          if (!groups.has(key)) {
+            groups.set(key, {
+              orderTypeSend,
+              orderTypeGlobal: sale.orderType,
+              reasons: []
+            });
+          }
+
+          const group = groups.get(key)!;
+
+          let reasonGroup = group.reasons.find(
+            r => r.reasonModification === reason
+          );
+
+          if (!reasonGroup) {
+            reasonGroup = {
+              reasonModification: reason,
+              items: []
+            };
+            group.reasons.push(reasonGroup);
+          }
+
+          // 👇 El push de items también va dentro del for del producto
           const existingItem = reasonGroup.items.find(
             item => item.productId === product.productId
           );
+
           if (existingItem) {
             existingItem.quantity += plate.quantity;
           } else {
@@ -2553,19 +2554,50 @@ export function transformKitchenPreparation(
             });
           }
         }
-        // for (const product of plate.productDetailProduct) {
-        //   reasonGroup.items.push({
-        //     ...product,
-        //     saleId: sale.id,
-        //     orderNumber: sale.orderNumber,
-        //     userName: sale.userName,
-        //     userCustomerName: sale.userCustomerName,
-        //     quantity: plate.quantity,
-        //     reasonModification: reason,
-        //     modifiedSubtotal: plate.modifiedSubtotal
-        //   });
-        // }
       }
+
+      // for (const plate of detail.cartItemDetail) {
+      //   const orderTypeSend = plate.orderTypeSend ?? "";
+      //   const reason = plate.reasonModification?.trim() || null;
+      //   const key = `${orderTypeSend}__${reason}`;
+      //   if (!groups.has(key)) {
+      //     groups.set(key, {
+      //       orderTypeSend,
+      //       orderTypeGlobal: sale.orderType,
+      //       reasons: []
+      //     });
+      //   }
+      //   const group = groups.get(key)!;
+      //   let reasonGroup = group.reasons.find(
+      //     r => r.reasonModification === reason
+      //   );
+      //   if (!reasonGroup) {
+      //     reasonGroup = {
+      //       reasonModification: reason,
+      //       items: []
+      //     };
+      //     group.reasons.push(reasonGroup);
+      //   }
+      //   for (const product of plate.productDetailProduct) {
+      //     const existingItem = reasonGroup.items.find(
+      //       item => item.productId === product.productId
+      //     );
+      //     if (existingItem) {
+      //       existingItem.quantity += plate.quantity;
+      //     } else {
+      //       reasonGroup.items.push({
+      //         ...product,
+      //         saleId: sale.id,
+      //         orderNumber: sale.orderNumber,
+      //         userName: sale.userName,
+      //         userCustomerName: sale.userCustomerName,
+      //         quantity: plate.quantity,
+      //         reasonModification: reason,
+      //         modifiedSubtotal: plate.modifiedSubtotal
+      //       });
+      //     }
+      //   }
+      // }
     }
   }
 

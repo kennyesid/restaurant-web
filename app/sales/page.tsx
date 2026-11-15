@@ -969,7 +969,14 @@ export default function SalesPage() {
                                                                   <div className="pl-3 border-l-2 border-slate-200 space-y-0.5 mt-1">
                                                                     {selectedSubProducts.map((p: any) => (
                                                                       <div key={p.id} className="flex items-center gap-2 text-[11px] text-slate-600">
-                                                                        <span>• {p.name}</span>
+                                                                        <div>
+                                                                          <span>• {p.name}</span>
+                                                                          {p.reasonModification && (
+                                                                            <p className="ml-1 text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100/50 inline-block mt-1">
+                                                                              {p.reasonModification}
+                                                                            </p>
+                                                                          )}
+                                                                        </div>
                                                                         {detail?.orderTypeSend && (
                                                                           <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-orange-100 text-orange-700 border border-orange-200 leading-none">
                                                                             {detail.orderTypeSend}
@@ -979,11 +986,11 @@ export default function SalesPage() {
                                                                     ))}
                                                                   </div>
                                                                 )}
-                                                                {detail.reasonModification && (
+                                                                {/* {detail.reasonModification && (
                                                                   <p className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100/50 inline-block mt-1">
                                                                     Nota: {detail.reasonModification}
                                                                   </p>
-                                                                )}
+                                                                )} */}
                                                               </div>
                                                             </td>
                                                           </tr>

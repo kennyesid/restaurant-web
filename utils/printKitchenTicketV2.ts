@@ -43,7 +43,7 @@ export const printKitchenTicketV2 = (
                 }
 
                 body {
-                    font-family: Arial, sans-serif;
+                    font-family: Arial, sans-serif, monospace;
                     font-size: 10px;
                     line-height: 1.25;
                     font-weight: 600;
