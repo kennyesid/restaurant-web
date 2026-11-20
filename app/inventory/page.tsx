@@ -81,27 +81,8 @@ export default function InventoryABM() {
         MENU_BY_ROL[(user?.role?.toUpperCase() as RoleType) || "VISITOR"],
     );
 
-    // const loadData = async () => {
-    //     try {
-    //         const [fetchedInventory, fetchedIngredients, fetchedUnits] = await Promise.all([
-    //             getInventory(),
-    //             getIngredients(),
-    //             getUnitMeasurements(),
-    //         ]);
-    //         setInventoryList(fetchedInventory);
-    //         setIngredients(fetchedIngredients);
-    //         setUnitMeasurements(fetchedUnits);
-    //     } catch (error) {
-    //         console.error("Error loading data:", error);
-    //         const currentToastBody = {
-    //             type: ToastType.Fail,
-    //             message: "Error",
-    //             description: "No se pudieron cargar los datos de inventario",
-    //             image: null,
-    //         };
-    //         toast.custom((t) => <CustomNotification t={t} body={currentToastBody} />);
-    //     }
-    // };
+    const [isEnableButton, setisEnableButton] = useState(false);
+
     const loadData = async (
         startDateValue: string = appliedFilters.startDate,
         endDateValue: string = appliedFilters.endDate
@@ -133,6 +114,7 @@ export default function InventoryABM() {
     };
 
     useEffect(() => {
+        setisEnableButton(sessionStorage.getItem("groupName") === "4");
         loadData();
         const loadCategories = async () => {
             const cats = await getIngredientCategories();
@@ -406,7 +388,7 @@ export default function InventoryABM() {
                 subtitle="Control de existencias, costos y stock mínimo/máximo."
                 action={
                     <div className="w-50">
-                        <ButtonGeneric onClick={() => handleOpenModal()}>
+                        <ButtonGeneric onClick={() => handleOpenModal()} disabled={isEnableButton}>
                             Nuevo Registro
                         </ButtonGeneric>
                     </div>

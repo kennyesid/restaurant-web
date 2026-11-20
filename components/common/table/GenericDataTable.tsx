@@ -38,6 +38,12 @@ export function GenericDataTable<T>({
     rowKey,
     pagination,
 }: GenericDataTableProps<T>) {
+    const [isEnableButton, setisEnableButton] = React.useState(false);
+
+    React.useEffect(() => {
+        setisEnableButton(sessionStorage.getItem("groupName") === "4");
+    }, [])
+
 
     return (
         <div className="w-full border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
@@ -106,7 +112,8 @@ export function GenericDataTable<T>({
                                                 {actions.onEdit && (
                                                     <button
                                                         onClick={() => actions.onEdit?.(item)}
-                                                        className="p-1.5 rounded-md text-slate-500 hover:text-blue-600 hover:bg-blue-50 active:scale-95 transition-all cursor-pointer"
+                                                        disabled={isEnableButton}
+                                                        className={`p-1.5 rounded-md text-slate-500 hover:text-blue-600 hover:bg-blue-50 active:scale-95 transition-all cursor-pointer ${isEnableButton ? 'disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none' : ''}`}
                                                         title="Editar"
                                                     >
                                                         <Edit size={15} />
@@ -117,7 +124,8 @@ export function GenericDataTable<T>({
                                                 {actions.onDelete && (
                                                     <button
                                                         onClick={() => actions.onDelete?.(item)}
-                                                        className="p-1.5 rounded-md text-slate-500 hover:text-destructive hover:bg-red-50 active:scale-95 transition-all cursor-pointer"
+                                                        disabled={isEnableButton}
+                                                        className={`p-1.5 rounded-md text-slate-500 hover:text-destructive hover:bg-red-50 active:scale-95 transition-all cursor-pointer" ${isEnableButton ? 'disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none' : ''} `}
                                                         title="Eliminar"
                                                     >
                                                         <Trash2 size={15} />

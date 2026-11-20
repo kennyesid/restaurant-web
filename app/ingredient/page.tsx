@@ -42,6 +42,7 @@ export default function IngredientsABM() {
     const [selectedIngredientCategory, setSelectedIngredientCategory] = useState<number>(0);
     const [selectedProduct, setSelectedProduct] = useState<number>(0);
     const [products, setProducts] = useState<Product[]>([]);
+    const [isEnableButton, setisEnableButton] = useState(false);
 
     const [suppliers] = useState<Supplier[]>([
         { id: 1, name: "Carnes Premium" },
@@ -92,6 +93,7 @@ export default function IngredientsABM() {
     };
 
     useEffect(() => {
+        setisEnableButton(sessionStorage.getItem("groupName") === "4");
         loadData();
     }, []);
 
@@ -231,7 +233,7 @@ export default function IngredientsABM() {
                 subtitle="Gestión completa de artículos de cocina y costos."
                 action={
                     <div className="w-50">
-                        <ButtonGeneric onClick={() => handleOpenModal()}>
+                        <ButtonGeneric onClick={() => handleOpenModal()} disabled={isEnableButton}>
                             Nuevo Ingrediente
                         </ButtonGeneric>
                     </div>
@@ -452,8 +454,7 @@ export default function IngredientsABM() {
                             type="number"
                             step="any"
                             min="0"
-                            className={`w-full px-3 py-2 border text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B] ${(formData.price < 0 || isNaN(formData.price)) && isModalOpen ? 'border-red-500' : 'border-gray-300'
-                                }`}
+                            className={`w-full px-3 py-2 border text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B] ${(formData.price < 0 || isNaN(formData.price)) && isModalOpen ? 'border-red-500' : 'border-gray-300'}`}
                             value={formData.price}
                             onChange={(e) => {
                                 let value = parseFloat(e.target.value);
@@ -497,149 +498,6 @@ export default function IngredientsABM() {
                     </div>
                 </div>
             </ResponsiveModal>
-
-            {/* {isModalOpen && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-                    <div className="bg-white w-full max-w-xl rounded-md shadow-xl border border-gray-100 flex flex-col max-h-[90vh]">
-                        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                            <h3 className="text-lg font-bold text-[#052A3D]">
-                                {editingIngredient ? "Editar Ingrediente" : "Crear Nuevo Ingrediente"}
-                            </h3>
-                            <button
-                                onClick={handleCloseModal}
-                                className="p-1 rounded hover:bg-gray-100 transition text-gray-400 hover:text-gray-600"
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleSaveIngredient} className="p-6 space-y-4 overflow-y-auto">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="sm:col-span-2">
-                                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Nombre</label>
-                                    <input
-                                        required
-                                        type="text"
-                                        placeholder="Ej. Carne Molida Premium"
-                                        className="w-full px-3 py-2 border text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
-                                        value={formData.name}
-                                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                    />
-                                </div>
-
-                                <div className="sm:col-span-2">
-                                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Descripción</label>
-                                    <input
-                                        type="text"
-                                        placeholder="Detalles sobre el ingrediente"
-                                        className="w-full px-3 py-2 border text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
-                                        value={formData.description}
-                                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Categoría</label>
-                                    <select
-                                        required
-                                        className="w-full px-3 py-2 border text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B] bg-white"
-                                        value={formData.ingredientCategoriesId}
-                                        onChange={(e) => setFormData({ ...formData, ingredientCategoriesId: parseInt(e.target.value) })}
-                                    >
-                                        {ingredientCategories.map((cat) => (
-                                            <option key={cat.id} value={cat.id}>
-                                                {cat.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Proveedor</label>
-                                    <select
-                                        required
-                                        className="w-full px-3 py-2 border text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B] bg-white"
-                                        value={formData.supplierId}
-                                        onChange={(e) => setFormData({ ...formData, supplierId: parseInt(e.target.value) })}
-                                    >
-                                        <option value="0">0 = Ninguno</option>
-                                        {suppliers.map((sup) => (
-                                            <option key={sup.id} value={sup.id}>
-                                                {sup.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Stock Actual</label>
-                                    <input
-                                        required
-                                        type="number"
-                                        step="any"
-                                        className="w-full px-3 py-2 border text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
-                                        value={formData.currentStock}
-                                        onChange={(e) => setFormData({ ...formData, currentStock: parseFloat(e.target.value) || 0 })}
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Precio Unitario (Bs)</label>
-                                    <input
-                                        required
-                                        type="number"
-                                        step="any"
-                                        className="w-full px-3 py-2 border text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
-                                        value={formData.price}
-                                        onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })}
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">Tipo de Unidad</label>
-                                    <input
-                                        required
-                                        type="text"
-                                        placeholder="kg, liters, units..."
-                                        className="w-full px-3 py-2 border text-sm rounded focus:outline-none focus:ring-1 focus:ring-[#D12B2B]"
-                                        value={formData.unitType}
-                                        onChange={(e) => setFormData({ ...formData, unitType: e.target.value })}
-                                    />
-                                </div>
-
-                                <div className="flex items-center gap-2 pt-6">
-                                    <input
-                                        type="checkbox"
-                                        id="ingredient-state"
-                                        className="h-4 w-4 rounded border-gray-300 text-[#D12B2B] focus:ring-[#D12B2B]"
-                                        checked={formData.state}
-                                        onChange={(e) => setFormData({ ...formData, state: e.target.checked })}
-                                    />
-                                    <label htmlFor="ingredient-state" className="text-sm font-bold text-gray-700 uppercase">
-                                        Activo
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center justify-end gap-3 pt-6 border-t mt-4">
-                                <button
-                                    type="button"
-                                    onClick={handleCloseModal}
-                                    className="px-4 py-2 border text-sm rounded font-medium text-gray-600 hover:bg-gray-50 bg-white transition"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="submit"
-                                    className="px-4 py-2 bg-[#D12B2B] hover:bg-[#A81F1F] text-white text-sm rounded font-medium transition shadow-sm"
-                                >
-                                    {editingIngredient ? "Guardar Cambios" : "Guardar Ingrediente"}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )} */}
         </div>
     );
 }

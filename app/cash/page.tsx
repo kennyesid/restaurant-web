@@ -61,7 +61,6 @@ export default function CashSessionsPage() {
   const [denominations, setDenominations] = useState<CashDenomination[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
-
   // Filtros
   const today = DateUtils.obtenerTipoFechaBoliviaLocal();
   const [startDate, setStartDate] = useState(today);
@@ -103,6 +102,7 @@ export default function CashSessionsPage() {
     Record<number, number>
   >({});
   const [cashSalesDuringSession, setCashSalesDuringSession] = useState<number>(0);
+  const [isEnableButton, setisEnableButton] = useState(false);
 
   // Carga inicial
   const loadData = async () => {
@@ -146,6 +146,7 @@ export default function CashSessionsPage() {
   };
 
   useEffect(() => {
+    setisEnableButton(sessionStorage.getItem("groupName") === "4");
     loadData();
   }, []);
 
@@ -633,19 +634,18 @@ export default function CashSessionsPage() {
                 Final: Bs {(item.closingAmount ?? 0).toFixed(2)}
               </span>
               <span
-                className={`font-semibold text-[10px] ${
-                  diff === 0
-                    ? "text-emerald-600"
-                    : diff > 0
+                className={`font-semibold text-[10px] ${diff === 0
+                  ? "text-emerald-600"
+                  : diff > 0
                     ? "text-blue-600"
                     : "text-red-600"
-                }`}
+                  }`}
               >
                 {diff === 0
                   ? "Cuadrada (0.00)"
                   : diff > 0
-                  ? `Sobrante (+${diff.toFixed(2)})`
-                  : `Faltante (${diff.toFixed(2)})`}
+                    ? `Sobrante (+${diff.toFixed(2)})`
+                    : `Faltante (${diff.toFixed(2)})`}
               </span>
             </div>
           );
@@ -688,9 +688,8 @@ export default function CashSessionsPage() {
         subtitle="Control de apertura, cambio inicial y arqueo de caja para operadores"
         action={
           <div className="w-50">
-            <ButtonGeneric onClick={handleOpenCreateModal}>
-              <Plus size={16} className="mr-1.5" />
-              Nueva Caja Chica
+            <ButtonGeneric onClick={handleOpenCreateModal} disabled={isEnableButton}>
+              Nueva Registro
             </ButtonGeneric>
           </div>
         }
@@ -1084,19 +1083,18 @@ export default function CashSessionsPage() {
               <div className="text-right">
                 <p className="text-xs uppercase text-slate-300">Diferencia</p>
                 <span
-                  className={`text-xl sm:text-2xl font-black font-mono ${
-                    closingDifference === 0
-                      ? "text-emerald-400"
-                      : closingDifference > 0
+                  className={`text-xl sm:text-2xl font-black font-mono ${closingDifference === 0
+                    ? "text-emerald-400"
+                    : closingDifference > 0
                       ? "text-blue-300"
                       : "text-red-400"
-                  }`}
+                    }`}
                 >
                   {closingDifference === 0
                     ? "Bs 0.00 (Cuadrada)"
                     : closingDifference > 0
-                    ? `+ Bs ${closingDifference.toFixed(2)} (Sobrante)`
-                    : `- Bs ${Math.abs(closingDifference).toFixed(2)} (Faltante)`}
+                      ? `+ Bs ${closingDifference.toFixed(2)} (Sobrante)`
+                      : `- Bs ${Math.abs(closingDifference).toFixed(2)} (Faltante)`}
                 </span>
               </div>
             </div>
@@ -1243,13 +1241,12 @@ export default function CashSessionsPage() {
               <div className="flex justify-between items-center">
                 <span className="text-slate-500">Estado de Caja:</span>
                 <span
-                  className={`font-bold px-2 py-0.5 rounded text-[11px] ${
-                    viewingSession.status === "ABIERTA"
-                      ? "bg-emerald-100 text-emerald-800"
-                      : viewingSession.status === "CERRADA"
+                  className={`font-bold px-2 py-0.5 rounded text-[11px] ${viewingSession.status === "ABIERTA"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : viewingSession.status === "CERRADA"
                       ? "bg-slate-200 text-slate-700"
                       : "bg-red-100 text-red-800"
-                  }`}
+                    }`}
                 >
                   {viewingSession.status}
                 </span>
@@ -1310,7 +1307,7 @@ export default function CashSessionsPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {viewingSession.details &&
-                  viewingSession.details.filter((d) => d.quantity > 0).length > 0 ? (
+                    viewingSession.details.filter((d) => d.quantity > 0).length > 0 ? (
                     viewingSession.details
                       .filter((d) => d.quantity > 0)
                       .map((d) => (
@@ -1320,11 +1317,10 @@ export default function CashSessionsPage() {
                           </td>
                           <td className="p-2.5 px-3 text-center">
                             <span
-                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                                d.phase === "APERTURA"
-                                  ? "bg-emerald-50 text-emerald-700"
-                                  : "bg-blue-50 text-blue-700"
-                              }`}
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${d.phase === "APERTURA"
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-blue-50 text-blue-700"
+                                }`}
                             >
                               {d.phase}
                             </span>
