@@ -88,7 +88,19 @@ export const MENU_BY_ROL: Record<RoleType, MenuConfig> = {
     second: [],
   },
   VISITOR: {
-    first: [{ label: "Dashboard", icon: BarChart3, href: "/dashboard" }],
-    second: [],
+    first: [
+      { label: "Dashboard", icon: BarChart3, href: "/dashboard" },
+      { label: "Carrito de Compras", icon: ShoppingCart, href: "/cart" },
+      { label: "Ventas", icon: Beef, href: "/sales" },
+      { label: "Productos", icon: Package, href: "/product" },
+      { label: "Reportes", icon: File, href: "/report2" },
+      { label: "Cocina", icon: ChefHat, href: "/kitchen" },
+    ],
+    second: [
+      { label: "Ingredientes", icon: Package, href: "/ingredient" },
+      { label: "Gastos", icon: Package, href: "/inventory" },
+      { label: "Caja Chica", icon: Wallet, href: "/cash" },
+      { label: "Usuarios", icon: Users, href: "/admin/users" },
+    ],
   },
 };
