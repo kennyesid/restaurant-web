@@ -123,7 +123,7 @@ export function Sidebar() {
           })}
 
           {/* Sección de Administración (Dropdown) */}
-          {(user?.role === "ADMIN" || user?.role === "SUPERADMIN") && (
+          {(user?.role === "ADMIN" || user?.role === "SUPERADMIN" || user?.role === "VISITOR") && (
             <div className="pt-4 mt-2 border-t border-white/5">
               <button
                 onClick={() => setAdminOpen(!adminOpen)}
