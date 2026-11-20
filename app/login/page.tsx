@@ -19,6 +19,7 @@ import { CustomNotification } from "@/components/common/toast/CustomNotification
 import { configService } from "@/services/configService";
 import { Eye, EyeOff } from "lucide-react";
 import { parameterService } from "@/services/parameterService";
+import { ResponsiveModal } from "@/components/common/modal/ResponsiveModal";
 
 const loginSchema = z.object({
   email: z
@@ -35,6 +36,7 @@ export default function LoginPage() {
 
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [showVisitorModal, setShowVisitorModal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const {
     register,
@@ -78,6 +80,13 @@ export default function LoginPage() {
 
           const responseParameter = await parameterService.obtenerListPorGrupo("ADMIN", user.groupId, "");
           configService.loadParameters(responseParameter);
+
+          if (user.role === "VISITOR") {
+            setIsLoading(false);
+            setShowVisitorModal(true);
+            return;
+          }
+
         } else {
           await configService.login({
             id: user.id,
@@ -109,6 +118,11 @@ export default function LoginPage() {
       toast.error("Ocurrió un error al intentar iniciar sesión");
       setIsLoading(false);
     }
+  };
+
+  const handleConfirmVisitorModal = () => {
+    setShowVisitorModal(false);
+    router.push("/dashboard");
   };
 
   return (
@@ -224,6 +238,31 @@ export default function LoginPage() {
           </div>
         </div>
       </Card>
+
+      <ResponsiveModal
+        isOpen={showVisitorModal}
+        onClose={handleConfirmVisitorModal}
+        onConfirm={handleConfirmVisitorModal}
+        title="Acceso en Modo Visitante"
+        subtitle="Información de permisos de cuenta"
+        size="md"
+        confirmText="Entendido"
+        cancelText="Cerrar"
+      >
+        <div className="space-y-3">
+          <p className="font-semibold text-slate-800">
+            Estás ingresando con un usuario de tipo <span className="text-amber-600 font-bold">VISITANTE</span>.
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            Por motivos de seguridad y demostración, gran parte de las acciones operativas no estarán disponibles, tales como:
+          </p>
+          <ul className="list-disc list-inside text-slate-600 space-y-1 text-xs sm:text-sm">
+            <li>Realizar o registrar una venta.</li>
+            <li>Modificar, editar o anular ventas existentes.</li>
+            <li>Alterar configuraciones o registros sensibles del sistema.</li>
+          </ul>
+        </div>
+      </ResponsiveModal>
     </div>
   );
 }
