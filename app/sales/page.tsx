@@ -63,9 +63,11 @@ export default function SalesPage() {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [allowedCategoriesCombos, setAllowedCategoriesCombos] = useState<string | null>(null);
+  const [isEnableButton, setisEnableButton] = useState(false);
   const itemsPerPage = 10;
 
   useEffect(() => {
+    setisEnableButton(sessionStorage.getItem("groupName") === "4");
     loadSales(startDate, endDate);
     loadAll();
     const getAllowedCategoriesCombos = configService.getParameterValue('ALLOWED_CATEGORIES_COMBOS');
@@ -90,7 +92,7 @@ export default function SalesPage() {
     try {
       setLoading(true);
       const data = await getSalesWithDetailsByDateRange(start, end);
-      console.log("data", JSON.stringify(data));
+      // console.log("data", JSON.stringify(data));
       handleResponse(data, setSales);
     } catch (error) {
       console.error("Error loading sales:", error);
@@ -853,10 +855,14 @@ export default function SalesPage() {
                         </td>
                         <td className="px-6 py-2">
                           <div className="flex justify-center gap-2">
+                            {sessionStorage.getItem("groupName") !== "4"}
                             <button
                               onClick={() => handleEditSale(sale)}
-                              className="p-2 text-blue-600 hover:bg-blue-50 rounded-full transition-colors cursor-pointer"
+                              disabled={isEnableButton}
+                              className={`p-2 text-blue-600 hover:bg-blue-50 rounded-full transition-colors cursor-pointer ${isEnableButton ? 'disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none' : ''}  `}
                               title="Editar"
+                            // className="p-2 text-blue-600 hover:bg-blue-50 rounded-full transition-colors cursor-pointer"
+                            // title="Editar"
                             >
                               <Pencil size={18} />
                             </button>
@@ -865,7 +871,8 @@ export default function SalesPage() {
                                 setSaleToDelete(sale.id);
                                 setAlertOpen(true);
                               }}
-                              className="p-2 text-red-600 hover:bg-red-50 rounded-full transition-colors cursor-pointer"
+                              disabled={isEnableButton}
+                              className={`p-2 text-red-600 hover:bg-red-50 rounded-full transition-colors cursor-pointer ${isEnableButton ? 'disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none' : ''} `}
                               title="Eliminar"
                             >
                               <Ban size={18} />

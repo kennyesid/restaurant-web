@@ -29,6 +29,7 @@ export default function KitchenPage() {
   const [now, setNow] = useState(new Date());
   const [expandedItems, setExpandedItems] = useState<Record<number, boolean>>({});
   const [preparation, setPreparation] = useState<KitchenPreparationGroup[]>([]);
+  const [isEnableButton, setisEnableButton] = useState(false);
 
   // Realtime connection status
   const [realtimeStatus, setRealtimeStatus] = useState<"connected" | "disconnected" | "connecting">("connecting");
@@ -131,6 +132,7 @@ export default function KitchenPage() {
   };
 
   useEffect(() => {
+    setisEnableButton(sessionStorage.getItem("groupName") === "4");
     const timer = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(timer);
   }, []);
@@ -566,7 +568,7 @@ export default function KitchenPage() {
                 >
                   <ButtonGeneric
                     onClick={() => handleAcceptOrder(sale.id, sale.orderNumber)}
-                    disabled={updatingIds[sale.id]}
+                    disabled={updatingIds[sale.id] || isEnableButton}
                     variant={isTable ? "cancelGray" : "primary"}
                   >
                     Despachar

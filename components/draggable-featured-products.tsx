@@ -26,11 +26,9 @@ export function DraggableFeaturedProducts({
   onSaveSuccess,
 }: DraggableFeaturedProductsProps) {
   const [isSaving, setIsSaving] = useState(false);
-
-  // Estado local para controlar el texto interno de cada input de forma independiente
+  const [isEnableButton, setisEnableButton] = useState(false);
   const [inputValues, setInputValues] = useState<{ [key: number]: string }>({});
 
-  // Sincronizar el estado de los inputs locales cada vez que la lista externa de productos cambie
   useEffect(() => {
     const initialInputs: { [key: number]: string } = {};
     products.forEach((product, idx) => {
@@ -38,6 +36,11 @@ export function DraggableFeaturedProducts({
     });
     setInputValues(initialInputs);
   }, [products]);
+
+  useEffect(() => {
+    setisEnableButton(sessionStorage.getItem("groupName") === "4");
+  }, [])
+
 
   // Mover elemento hacia arriba o hacia abajo
   const moveItem = (index: number, direction: "up" | "down") => {
@@ -227,7 +230,7 @@ export function DraggableFeaturedProducts({
       </div>
 
       <div className="flex justify-end pt-2 border-t border-gray-100">
-        <ButtonGeneric variant="primary" onClick={handleSaveToStorage}>
+        <ButtonGeneric variant="primary" onClick={handleSaveToStorage} disabled={isEnableButton}>
           {isSaving ? "Guardando cambios..." : "Guardar Cambios"}
         </ButtonGeneric>
       </div>

@@ -71,9 +71,11 @@ export default function SalesPage() {
   });
 
   const [currentPage, setCurrentPage] = useState(1);
+  const [isEnableButton, setisEnableButton] = useState(false);
   const itemsPerPage = 10;
 
   useEffect(() => {
+    setisEnableButton(sessionStorage.getItem("groupName") === "4");
     loadSales();
     loadAll();
   }, []);
@@ -1115,7 +1117,8 @@ export default function SalesPage() {
                                 setSaleToDelete(sale.id);
                                 setAlertOpen(true);
                               }}
-                              className="p-2 text-red-600 hover:bg-red-50 rounded-full transition-colors"
+                              disabled={isEnableButton}
+                              className={`p-2 text-red-600 hover:bg-red-50 rounded-full transition-colors ${isEnableButton ? 'disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none' : ''}`}
                               title="Eliminar"
                             >
                               <Trash2 size={18} />

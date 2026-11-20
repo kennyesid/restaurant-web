@@ -42,6 +42,7 @@ export default function ProductsPage() {
   const [loadingComboProducts, setLoadingComboProducts] = useState(false);
   const [ingredientsList, setIngredientsList] = useState<ProductIngredientDetail[]>([]);
   const [newIngredientName, setNewIngredientName] = useState<string>("");
+  const [isEnableButton, setisEnableButton] = useState(false);
 
   const [formData, setFormData] = useState<Omit<Product, 'id' | 'createdAt' | 'updatedAt'>>({
     name: "",
@@ -60,6 +61,7 @@ export default function ProductsPage() {
   });
 
   useEffect(() => {
+    setisEnableButton(sessionStorage.getItem("groupName") === "4");
     loadData();
   }, []);
 
@@ -399,7 +401,7 @@ export default function ProductsPage() {
         title="Productos"
         subtitle="Gestiona el catálogo de productos"
         action={
-          <ButtonGeneric variant="primaryRed" className=" w-1/2 " onClick={() => handleOpenDialog()}>
+          <ButtonGeneric variant="primaryRed" className={` w-full `} disabled={isEnableButton} onClick={() => handleOpenDialog()}>
             Nuevo
           </ButtonGeneric>
         }
