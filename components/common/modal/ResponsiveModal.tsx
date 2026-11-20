@@ -16,6 +16,7 @@ export interface ResponsiveModalProps {
   confirmText?: string;
   cancelText?: string;
   isProcessing?: boolean;
+  enableButtonConfirm?: boolean;
 }
 
 const sizeClasses: Record<ModalSize, string> = {
@@ -38,7 +39,9 @@ export function ResponsiveModal({
   confirmText = "Aceptar",
   cancelText = "Cancelar",
   isProcessing = false,
+  enableButtonConfirm = true,
 }: ResponsiveModalProps) {
+
   if (!isOpen) return null;
 
   return createPortal(
@@ -81,13 +84,16 @@ export function ResponsiveModal({
             {cancelText}
           </ButtonGeneric>
 
-          <ButtonGeneric
-            onClick={onConfirm}
-            disabled={isProcessing}
-            variant="primary"
-          >
-            {confirmText}
-          </ButtonGeneric>
+          {enableButtonConfirm && (
+            <ButtonGeneric
+              onClick={onConfirm}
+              disabled={sessionStorage.getItem("groupName") === "4" ? true : isProcessing}
+              variant="primary"
+            >
+              {confirmText}
+            </ButtonGeneric>
+          )}
+
         </div>
       </div>
     </div>,

@@ -14,7 +14,7 @@ import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { authenticateUser } from "@/services/usersService";
 import ButtonGeneric from "@/components/common/button/ButtonGeneric";
-import { ToastType } from "@/types";
+import { ToastType, User } from "@/types";
 import { CustomNotification } from "@/components/common/toast/CustomNotification";
 import { configService } from "@/services/configService";
 import { Eye, EyeOff } from "lucide-react";
@@ -35,6 +35,7 @@ export default function LoginPage() {
   const dispatch = useAppDispatch();
 
   const router = useRouter();
+  const [dataUser, setDataUser] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [showVisitorModal, setShowVisitorModal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -52,21 +53,16 @@ export default function LoginPage() {
     try {
       const user = await authenticateUser(data.email, data.password);
       if (user) {
+        setDataUser(user);
         sessionStorage.setItem("isAuthenticated", "true");
         sessionStorage.setItem("username", user.fullName || user.username);
         sessionStorage.setItem("userId", user.id.toString());
+        sessionStorage.setItem("companyName", user.company_name.toString());
 
-        // if (user?.groupId) {
-        //   configService.setGroupId(user.groupId);
-        //   configService.setLogoUrl(user.logo_url);
-        //   const responseParameter = await parameterService.obtenerListPorGrupo("ADMIN", user.groupId, "");
-        //   configService.loadParameters(responseParameter);
-        // } else {
-        //   configService.setGroupId(1);
-        // }
         if (user?.groupId) {
 
           sessionStorage.setItem("groupId", user.groupId.toString());
+          sessionStorage.setItem("groupName", user.roleId ? user.roleId.toString() : "0");
 
           await configService.login({
             id: user.id,
@@ -81,7 +77,7 @@ export default function LoginPage() {
           const responseParameter = await parameterService.obtenerListPorGrupo("ADMIN", user.groupId, "");
           configService.loadParameters(responseParameter);
 
-          if (user.role === "VISITOR") {
+          if (user?.role === "VISITOR") {
             setIsLoading(false);
             setShowVisitorModal(true);
             return;
@@ -122,6 +118,7 @@ export default function LoginPage() {
 
   const handleConfirmVisitorModal = () => {
     setShowVisitorModal(false);
+    dispatch(login(dataUser as User));
     router.push("/dashboard");
   };
 
@@ -246,8 +243,9 @@ export default function LoginPage() {
         title="Acceso en Modo Visitante"
         subtitle="Información de permisos de cuenta"
         size="md"
-        confirmText="Entendido"
+        confirmText=""
         cancelText="Cerrar"
+        enableButtonConfirm={false}
       >
         <div className="space-y-3">
           <p className="font-semibold text-slate-800">

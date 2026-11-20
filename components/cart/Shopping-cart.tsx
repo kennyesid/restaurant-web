@@ -417,7 +417,8 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
 
         printKitchenTicketV2(
           finalSaleData,
-          "LA COCINA DE YESHUA"
+          sessionStorage.getItem("companyName") || "Revisar"
+          // "LA COCINA DE YESHUA"
         );
 
         // INICIO PARA LA IMPRESION

@@ -7,10 +7,11 @@ import { toast } from "sonner";
 import { LogOut, Menu, Settings, ChevronDown, ShieldCheck } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/store/hooks";
 import { MENU_BY_ROL, MenuConfig } from "@/lib/constants/menuByRol";
-import { RoleType } from "@/types";
+import { RoleType, ToastType } from "@/types";
 import Image from "next/image";
 import { configService } from "@/services/configService";
 import { logout } from "@/store/store/slices/authSlice";
+import CustomNotification from "./common/toast/CustomNotification";
 
 export function Sidebar() {
   const dispatch = useAppDispatch();
@@ -29,10 +30,23 @@ export function Sidebar() {
   const cn = (...classes: any[]) => classes.filter(Boolean).join(" ");
   const handleLogout = () => {
     sessionStorage.removeItem("groupId");
+    sessionStorage.removeItem("isAuthenticated");
+    sessionStorage.removeItem("username");
+    sessionStorage.removeItem("groupName");
+    sessionStorage.removeItem("userId");
+
     configService.clearAll();
     dispatch(logout());
-    // configService.clearGroupId();
-    toast.success("Sesión cerrada correctamente");
+
+    const currentToastBody = {
+      type: ToastType.Successfully,
+      message: user ? "Exito" : "Error",
+      description: "Sesión cerrada correctamente",
+      image: null,
+    };
+
+    toast.custom((t) => <CustomNotification t={t} body={currentToastBody} />, { position: "top-center" });
+
     router.push("/login");
   };
 
