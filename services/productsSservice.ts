@@ -12,7 +12,6 @@ const detailProductService = new DatabaseService<ProductDetailProduct>('product_
 // ========================================================
 
 export async function getProducts(): Promise<Product[]> {
-  console.log("sajhdjkhsadjkhasd: ", groupId);
   const [allProducts, allIngredients, allDetails] = await Promise.all([
     productService.getAll('id', true),
     ingredientService.getAll('id', true),
