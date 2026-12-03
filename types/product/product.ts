@@ -18,6 +18,7 @@ export interface Product {
   displayOrder?: number;
   isAvailable: boolean;
   piecesOfChicken?: number;
+  quantity_by_day?: number;
   createdAt: string;
   updatedAt: string;
   state: boolean;
