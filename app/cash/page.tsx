@@ -696,9 +696,9 @@ export default function CashSessionsPage() {
       />
 
       {/* PANEL INFORMATIVO & KPIS */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Card Principal con Degradado Institucional */}
-        <div className="lg:col-span-1">
+        {/* <div className="lg:col-span-1">
           <div className="relative overflow-hidden rounded-xl p-5 text-white shadow-xl bg-gradient-to-br from-[#052A3D] via-[#0b3f5c] to-[#052A3D]">
             <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-2xl" />
             <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-yellow-400/20 rounded-full blur-2xl" />
@@ -728,7 +728,7 @@ export default function CashSessionsPage() {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* FILTROS Y BÚSQUEDA */}
         <div className="lg:col-span-3 space-y-4">
@@ -859,11 +859,32 @@ export default function CashSessionsPage() {
             ? `Modificando registro #${editingSession.id}`
             : "Registra el cambio y efectivo inicial entregado al operador"
         }
-        size="lg"
+        size="xl"
         confirmText={editingSession ? "Guardar Cambios" : "Abrir Caja Chica"}
         cancelText="Cancelar"
       >
-        <div className="space-y-5">
+        <div className="space-y-2">
+          {/* TARJETA DESTACADA DEL TOTAL EN TIEMPO REAL */}
+          <div className="flex items-center justify-between p-4 rounded-xl bg-gradient-to-r from-[#052A3D] to-[#0b3f5c] text-white shadow-md">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-lg bg-white/10 text-yellow-400">
+                <Wallet size={24} />
+              </div>
+              <div>
+                <p className="text-xs uppercase font-medium text-slate-300">
+                  Total Efectivo Inicial
+                </p>
+                <p className="text-xs text-white/70">
+                  Calculado automáticamente según el desglose de cortes
+                </p>
+              </div>
+            </div>
+            <div className="text-right">
+              <span className="text-2xl sm:text-3xl font-black text-[#facc15] font-mono">
+                Bs {totalCalculated.toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </span>
+            </div>
+          </div>
           {/* SELECCIÓN DE OPERADOR Y NOTAS */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
             <div>
@@ -901,27 +922,7 @@ export default function CashSessionsPage() {
             </div>
           </div>
 
-          {/* TARJETA DESTACADA DEL TOTAL EN TIEMPO REAL */}
-          <div className="flex items-center justify-between p-4 rounded-xl bg-gradient-to-r from-[#052A3D] to-[#0b3f5c] text-white shadow-md">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-lg bg-white/10 text-yellow-400">
-                <Wallet size={24} />
-              </div>
-              <div>
-                <p className="text-xs uppercase font-medium text-slate-300">
-                  Total Efectivo Inicial
-                </p>
-                <p className="text-xs text-white/70">
-                  Calculado automáticamente según el desglose de cortes
-                </p>
-              </div>
-            </div>
-            <div className="text-right">
-              <span className="text-2xl sm:text-3xl font-black text-[#facc15] font-mono">
-                Bs {totalCalculated.toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-          </div>
+
 
           {/* GRILLA DE DENOMINACIONES (BILLETES Y MONEDAS) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-h-[50vh] overflow-y-auto pr-1">
@@ -934,7 +935,7 @@ export default function CashSessionsPage() {
                 </h4>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-1">
                 {billetes.map((b) => {
                   const qty = denominationQuantities[b.id] || 0;
                   const subtotal = qty * b.value;
@@ -944,12 +945,12 @@ export default function CashSessionsPage() {
                       className="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50/80 border border-slate-100 hover:border-slate-200 transition"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-xs font-mono">
+                        <span className="px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-xs font-mono">
                           {b.value} Bs
                         </span>
-                        <span className="text-xs font-medium text-slate-700">
+                        {/* <span className="text-xs font-medium text-slate-700">
                           {b.name}
-                        </span>
+                        </span> */}
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -987,7 +988,7 @@ export default function CashSessionsPage() {
                 </h4>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-1">
                 {monedas.map((m) => {
                   const qty = denominationQuantities[m.id] || 0;
                   const subtotal = qty * m.value;
@@ -997,12 +998,12 @@ export default function CashSessionsPage() {
                       className="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50/80 border border-slate-100 hover:border-slate-200 transition"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-xs font-mono">
+                        <span className="px-1 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-xs font-mono">
                           {m.value >= 1 ? `${m.value} Bs` : `${(m.value * 100).toFixed(0)} c`}
                         </span>
-                        <span className="text-xs font-medium text-slate-700">
+                        {/* <span className="text-xs font-medium text-slate-700">
                           {m.name}
-                        </span>
+                        </span> */}
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -1044,14 +1045,14 @@ export default function CashSessionsPage() {
         onConfirm={handleSaveCloseSession}
         title={`Arqueo y Cierre de Caja Chica #${sessionToClose?.id || ""}`}
         subtitle="Ingresa el conteo físico de billetes y monedas que quedan en caja"
-        size="lg"
+        size="xl"
         confirmText="Confirmar Cierre de Caja"
         cancelText="Cancelar"
       >
         {sessionToClose && (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {/* TARJETAS DE COMPARACIÓN (APERTURA, VENTAS, ESPERADO) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+            {/* <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs">
               <div className="p-3 bg-white border border-slate-200 rounded-lg">
                 <span className="text-slate-500 block">Monto Apertura:</span>
                 <span className="font-bold text-slate-800 text-sm font-mono">
@@ -1070,7 +1071,7 @@ export default function CashSessionsPage() {
                   Bs {expectedClosingAmount.toFixed(2)}
                 </span>
               </div>
-            </div>
+            </div> */}
 
             {/* TARJETA RESULTADO EN TIEMPO REAL */}
             <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-gradient-to-r from-[#052A3D] to-[#0b3f5c] text-white shadow-md">
