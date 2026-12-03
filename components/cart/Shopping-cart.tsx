@@ -338,7 +338,7 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
           salePaid: true,
           orderStatusName: "ENVIADO"
         };
-        console.log('SAVE_TO_DATABASE :: ' + JSON.stringify(newSaleData));
+        // console.log('SAVE_TO_DATABASE :: ' + JSON.stringify(newSaleData));
         response = await createSaleCombo(newSaleData);
         finalSaleData = newSaleData as Sale;
       }
@@ -366,7 +366,7 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
         return;
       }
 
-      console.log('SAVE_TO_DATABASE :: finalSaleData:: ' + JSON.stringify(finalSaleData));
+      // console.log('SAVE_TO_DATABASE :: finalSaleData:: ' + JSON.stringify(finalSaleData));
 
       setSaleData(finalSaleData);
       setIsTicketModalOpen(true);

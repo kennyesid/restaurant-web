@@ -296,6 +296,7 @@ export default function ProductsPage() {
         displayOrder: editingProduct ? editingProduct.displayOrder : 0,
         state: editingProduct ? editingProduct.state : true,
         isAvailable: true,
+        quantity_by_day: formData.quantity_by_day,
         // Dentro del objeto productData en handleSave:
         productIngredientDetail: ingredientsList.map((ingredient) => {
           const { id, ...rest } = ingredient; // Ignoramos el id temporal de memoria
@@ -721,17 +722,27 @@ export default function ProductsPage() {
               />
             </div>
 
-            <div>
-              <label className="text-xs font-semibold text-slate-600 block mb-1">Precio *</label>
-              <Input
-                type="number"
-                value={formData.price || ""}
-                onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
-                placeholder="0"
-                className={errors.price ? "border-red-500" : ""}
-              />
+            <div className="flex flex-row justify-between">
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Precio *</label>
+                <Input
+                  type="number"
+                  value={formData.price || ""}
+                  onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
+                  placeholder="0"
+                  className={errors.price ? "border-red-500" : ""}
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Cantidad *</label>
+                <Input
+                  type="number"
+                  value={formData.quantity_by_day || ""}
+                  onChange={(e) => setFormData({ ...formData, quantity_by_day: Number(e.target.value) })}
+                  placeholder="0"
+                />
+              </div>
             </div>
-
             <div className="pt-2">
               <ImageUpload
                 value={formData.imageUrl}

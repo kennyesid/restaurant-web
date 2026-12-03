@@ -61,6 +61,15 @@ export function ProductCard({
               </h3>
             </div>
 
+
+            {product.quantity_by_day != null && (product.quantity_by_day ? product.quantity_by_day : 0) > 0 && (
+              <div className="absolute top-0 left-0 p-2 z-10">
+                <span className="bg-white backdrop-blur-md text-rest-primary px-3 py-1 text-base font-bold">
+                  {product.quantity_by_day}
+                </span>
+              </div>
+            )}
+
             <div className="absolute top-0 right-0 p-2">
               <span className="bg-white backdrop-blur-md text-rest-primary px-3 py-1 text-xs font-bold">
                 {product.price.toLocaleString("es-BO", {

@@ -1649,185 +1649,264 @@ export async function createSale(
   }
 }
 
+// export async function createSaleCombo(
+//   saleData: Omit<Sale, "id" | "createdAt" | "updatedAt">
+// ): Promise<RespuestaGenericaDto<Sale>> {
+//   try {
+//     console.log('REVIEW QUANTITY::', JSON.stringify(saleData));
+//     const { detail, ...headerVenta } = saleData;
+//     const { data: newSale, error: saleError } = await supabase
+//       .from("sales")
+//       .insert([headerVenta])
+//       .select()
+//       .single();
+
+//     if (saleError) throw saleError;
+//     const saleId = newSale.id;
+
+//     const finalDetail: any[] = [];
+
+//     for (const item of detail) {
+
+//       // ============================================================
+//       // PRODUCTO TIPO COMBO (ALMUERZO)
+//       // ============================================================
+//       // if (item.categoryId === 6) {
+//       if ((item.cartItemDetail ?? []).length > 0) {
+
+//         const flagCategoryCombo = item.categoryId === 6;
+//         let saleDetailGroupId = 0;
+
+
+//         const { data: groupInserted, error: groupError } = await supabase
+//           .from("sales_detail_group")
+//           .insert({
+//             saleId,
+//             productId: item.productId,
+//             name: item.name,
+//             price: item.price,
+//             quantity: item.quantity,
+//             subtotal: item.subTotal
+//           })
+//           .select()
+//           .single();
+
+//         if (groupError) throw groupError;
+//         saleDetailGroupId = groupInserted.id;
+
+//         for (let sequence = 0; sequence < (item.cartItemDetail ?? []).length; sequence++) {
+//           const plate = item.cartItemDetail![sequence];
+
+//           if ((plate.productDetailProduct ?? []).length > 0) {
+//             for (const product of (plate.productDetailProduct ?? [])) {
+//               const {
+//                 id,
+//                 groupId,
+//                 code,
+//                 displayOrder,
+//                 piecesOfChicken,
+//                 createdAt,
+//                 ...productData
+//               } = product;
+
+//               const { data: insertedDetailCombo, error } = await supabase
+//                 .from("sales_details")
+//                 .insert({
+//                   saleId,
+//                   sales_detail_group_id: saleDetailGroupId,
+//                   combosecuencia: sequence + 1,
+//                   productId: product.productId,
+//                   categoryId: product.categoryId,
+//                   name: product.name,
+//                   price: product.price,
+//                   quantity: 1,
+//                   modified: plate.modified,
+//                   modifiedSubtotal: plate.modifiedSubtotal,
+//                   reasonModification: product.reasonModification,
+//                   orderTypeSend: plate.orderTypeSend,
+//                   imageUrl: product.imageUrl,
+//                   productFittings: [],
+//                   selected: product.selected
+//                 });
+
+//               if (error) throw error;
+
+//               finalDetail.push(insertedDetailCombo);
+//             }
+//           }
+//           else {
+//             const { data: insertedDetailNoCombo, error: itemError } = await supabase
+//               .from("sales_details")
+//               .insert({
+//                 saleId,
+//                 productId: plate.productId,
+//                 categoryId: plate.categoryId,
+//                 name: plate.name,
+//                 price: plate.price,
+//                 quantity: plate.quantity ?? 1,
+//                 modified: plate.modified ?? false,
+//                 modifiedSubtotal: plate.modifiedSubtotal,
+//                 reasonModification: plate.reasonModification,
+//                 orderTypeSend: plate.orderTypeSend,
+//                 imageUrl: item.imageUrl,
+//                 productFittings: [],
+//                 padreDetailId: 0,
+//                 sales_detail_group_id: saleDetailGroupId,
+//                 combosecuencia: sequence + 1,
+//                 selected: true
+//               })
+//               .select()
+//               .single();
+
+//             if (itemError) throw itemError;
+//             finalDetail.push(insertedDetailNoCombo);
+//           }
+//         }
+//         continue;
+//       }
+
+//       const {
+//         id: frontId,
+//         productFittings,
+//         productDetailProduct,
+//         cartItemDetail,
+//         subTotal,
+//         ...cartItemData
+//       } = item;
+
+//       const { data: insertedDetail, error: itemError } = await supabase
+//         .from("sales_details")
+//         .insert({
+//           ...cartItemData,
+//           saleId,
+//           orderTypeSend: item.orderTypeSend,
+//           selected: true,
+//           productFittings: []
+//         })
+//         .select()
+//         .single();
+
+//       if (itemError) throw itemError;
+
+//       finalDetail.push({
+//         ...insertedDetail
+//       });
+
+//     }
+
+//     const responsePayload: Sale = {
+//       ...newSale,
+//       detail: finalDetail
+//     };
+
+//     const { error: updateError } = await supabase
+//       .from("sales")
+//       .update({
+//         orderStatus: OrderStatusEnum.PENDIENTE,
+//         orderStatusName: "PENDIENTE"
+//       })
+//       .eq("id", saleId);
+
+//     if (updateError) {
+//       console.error("❌ Error al actualizar estado de venta:", updateError);
+//       throw updateError;
+//     }
+
+//     // ============================================================
+//     // DESCUENTO DE STOCK DIARIO (quantity_by_day) EN TABLA products
+//     // ============================================================
+//     const stockDeductions = new Map<number, number>();
+
+//     const addDeduction = (targetProductId: number | undefined | null, qty: number) => {
+//       if (!targetProductId || qty <= 0) return;
+//       const currentAccumulated = stockDeductions.get(targetProductId) ?? 0;
+//       stockDeductions.set(targetProductId, currentAccumulated + qty);
+//     };
+
+//     for (const item of detail) {
+//       // 1. Producto principal en el primer array `detail`
+//       const mainProductId = item.productId ?? item.id;
+//       const mainQty = item.quantity ?? 1;
+//       addDeduction(mainProductId, mainQty);
+
+//       // 2. Si existen platos en `cartItemDetail`, revisar `productDetailProduct`
+//       if (Array.isArray(item.cartItemDetail) && item.cartItemDetail.length > 0) {
+//         for (const plate of item.cartItemDetail) {
+//           if (Array.isArray(plate.productDetailProduct)) {
+//             for (const subProduct of plate.productDetailProduct) {
+//               if (subProduct.selected === true) {
+//                 const subProductId = subProduct.productId ?? subProduct.id;
+//                 addDeduction(subProductId, 1);
+//               }
+//             }
+//           }
+//         }
+//       }
+//     }
+
+//     for (const [targetProductId, qtyToSubtract] of stockDeductions.entries()) {
+//       const { data: currentProduct, error: fetchProductError } = await supabase
+//         .from("products")
+//         .select("id, quantity_by_day")
+//         .eq("id", targetProductId)
+//         .single();
+
+//       if (fetchProductError) {
+//         console.error(`Error al consultar producto ${targetProductId} para descontar quantity_by_day:`, fetchProductError);
+//         throw fetchProductError;
+//       }
+
+//       const currentStock = Number(currentProduct?.quantity_by_day ?? 0);
+//       const nextQuantity = currentStock - qtyToSubtract;
+
+//       const { error: updateQuantityError } = await supabase
+//         .from("products")
+//         .update({ quantity_by_day: nextQuantity })
+//         .eq("id", targetProductId);
+
+//       if (updateQuantityError) {
+//         console.error(`Error al actualizar quantity_by_day del producto ${targetProductId}:`, updateQuantityError);
+//         throw updateQuantityError;
+//       }
+//     }
+
+//     // ============================================================
+//     // FIN DESCUENTO DE STOCK DIARIO (quantity_by_day) EN TABLA products
+//     // ============================================================
+
+
+//     return responderExito(responsePayload, "Venta registrada con éxito");
+//   } catch (error: any) {
+//     console.error("❌ ERROR CRÍTICO DE SUPABASE:", {
+//       mensaje: error?.message,
+//       detalles: error?.details,
+//       pista: error?.hint,
+//       codigo: error?.code,
+//       objetoCompleto: error
+//     });
+
+//     return responderFalla(`No se pudo procesar la venta: ${error?.message || 'Error de datos'}`);
+//   }
+// }
+
 export async function createSaleCombo(
   saleData: Omit<Sale, "id" | "createdAt" | "updatedAt">
 ): Promise<RespuestaGenericaDto<Sale>> {
   try {
-    const { detail, ...headerVenta } = saleData;
-    const { data: newSale, error: saleError } = await supabase
-      .from("sales")
-      .insert([headerVenta])
-      .select()
-      .single();
-
-    if (saleError) throw saleError;
-    const saleId = newSale.id;
-
-    const finalDetail: any[] = [];
-
-    for (const item of detail) {
-
-      // ============================================================
-      // PRODUCTO TIPO COMBO (ALMUERZO)
-      // ============================================================
-      // if (item.categoryId === 6) {
-      if ((item.cartItemDetail ?? []).length > 0) {
-
-        const flagCategoryCombo = item.categoryId === 6;
-        let saleDetailGroupId = 0;
-
-
-        const { data: groupInserted, error: groupError } = await supabase
-          .from("sales_detail_group")
-          .insert({
-            saleId,
-            productId: item.productId,
-            name: item.name,
-            price: item.price,
-            quantity: item.quantity,
-            subtotal: item.subTotal
-          })
-          .select()
-          .single();
-
-        if (groupError) throw groupError;
-        saleDetailGroupId = groupInserted.id;
-
-        for (let sequence = 0; sequence < (item.cartItemDetail ?? []).length; sequence++) {
-          const plate = item.cartItemDetail![sequence];
-
-          if ((plate.productDetailProduct ?? []).length > 0) {
-            for (const product of (plate.productDetailProduct ?? [])) {
-              const {
-                id,
-                groupId,
-                code,
-                displayOrder,
-                piecesOfChicken,
-                createdAt,
-                ...productData
-              } = product;
-
-              const { data: insertedDetailCombo, error } = await supabase
-                .from("sales_details")
-                .insert({
-                  saleId,
-                  sales_detail_group_id: saleDetailGroupId,
-                  combosecuencia: sequence + 1,
-                  productId: product.productId,
-                  categoryId: product.categoryId,
-                  name: product.name,
-                  price: product.price,
-                  quantity: 1,
-                  modified: plate.modified,
-                  modifiedSubtotal: plate.modifiedSubtotal,
-                  // reasonModification: plate.reasonModification,
-                  reasonModification: product.reasonModification,
-                  orderTypeSend: plate.orderTypeSend,
-                  // isPromotion: product.isPromotion,
-                  // isCountable: true,
-                  imageUrl: product.imageUrl,
-                  productFittings: [],
-                  selected: product.selected
-                });
-
-              if (error) throw error;
-
-              finalDetail.push(insertedDetailCombo);
-            }
-          }
-          else {
-            const { data: insertedDetailNoCombo, error: itemError } = await supabase
-              .from("sales_details")
-              .insert({
-                saleId,
-                productId: plate.productId,
-                categoryId: plate.categoryId,
-                name: plate.name,
-                price: plate.price,
-                quantity: plate.quantity ?? 1,
-                modified: plate.modified ?? false,
-                modifiedSubtotal: plate.modifiedSubtotal,
-                reasonModification: plate.reasonModification,
-                orderTypeSend: plate.orderTypeSend,
-                // isPromotion: plate.isPromotion ?? false,
-                // isCountable: plate.isCountable ?? false,
-                imageUrl: item.imageUrl,
-                productFittings: [],
-                padreDetailId: 0,
-                sales_detail_group_id: saleDetailGroupId,
-                combosecuencia: sequence + 1,
-                selected: true
-                // selected: false   REVISAR
-              })
-              .select()
-              .single();
-
-            if (itemError) throw itemError;
-            finalDetail.push(insertedDetailNoCombo);
-          }
-        }
-        continue;
-      }
-
-      const {
-        id: frontId,
-        productFittings,
-        productDetailProduct,
-        cartItemDetail,
-        subTotal,
-        ...cartItemData
-      } = item;
-
-      const { data: insertedDetail, error: itemError } = await supabase
-        .from("sales_details")
-        .insert({
-          ...cartItemData,
-          saleId,
-          orderTypeSend: item.orderTypeSend,
-          selected: true,
-          productFittings: []
-        })
-        .select()
-        .single();
-
-      if (itemError) throw itemError;
-
-      finalDetail.push({
-        ...insertedDetail
-      });
-
-    }
-
-    const responsePayload: Sale = {
-      ...newSale,
-      detail: finalDetail
-    };
-
-    const { error: updateError } = await supabase
-      .from("sales")
-      .update({
-        orderStatus: OrderStatusEnum.PENDIENTE,
-        orderStatusName: "PENDIENTE"
-      })
-      .eq("id", saleId);
-
-    if (updateError) {
-      console.error("❌ Error al actualizar estado de venta:", updateError);
-      throw updateError;
-    }
-
-    return responderExito(responsePayload, "Venta registrada con éxito");
-  } catch (error: any) {
-    console.error("❌ ERROR CRÍTICO DE SUPABASE:", {
-      mensaje: error?.message,
-      detalles: error?.details,
-      pista: error?.hint,
-      codigo: error?.code,
-      objetoCompleto: error
+    const { data, error } = await supabase.rpc("create_sale_combo", {
+      p_sale_data: saleData
     });
 
-    return responderFalla(`No se pudo procesar la venta: ${error?.message || 'Error de datos'}`);
+    if (error) throw error;
+
+    return responderExito(data as Sale, "Venta registrada con éxito");
+
+  } catch (error: any) {
+    console.error("❌ ERROR AL REGISTRAR VENTA:", error);
+
+    return responderFalla(
+      `No se pudo procesar la venta: ${error?.message || "Error de datos"}`
+    );
   }
 }
 
