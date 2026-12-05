@@ -454,16 +454,16 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
         // FIN PARA LA IMPRESION
 
       } catch (printError) {
-        console.error("Error en el servicio de impresión física:", printError);
-        toast.error(
-          "La venta se guardó, pero hubo un problema con la ticketera.",
-        );
+        // console.error("Error en el servicio de impresión física:", printError);
+        // toast.error(
+        //   "La venta se guardó, pero hubo un problema con la ticketera.",
+        // );
       }
     } catch (error) {
-      console.error("Error al procesar la venta", error);
-      toast.error(
-        "hubo un problema con la transacción.",
-      );
+      // console.error("Error al procesar la venta", error);
+      // toast.error(
+      //   "hubo un problema con la transacción.",
+      // );
     } finally {
       setIsProcessing(false);
     }
