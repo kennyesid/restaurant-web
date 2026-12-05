@@ -422,7 +422,7 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
         //   sessionStorage.getItem("companyName") || "Revisar"
         //   // "LA COCINA DE YESHUA"
         // );
-        console.log('finalSaleData:::::', JSON.stringify(finalSaleData));
+        // console.log('finalSaleData:::::', JSON.stringify(finalSaleData));
         // INICIO PARA LA IMPRESION
         const urlImpresion = await parameterService.obtenerValorUrl(
           "API_PRINT_URL",
@@ -528,8 +528,17 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
     // ROJO
     // setFormReason("");
     setSelectedOrderTypeSend(null);
-    console.log("updatedPlate :: " + JSON.stringify(promoRows));
-    toast.success("Productos agregados al plato correctamente.");
+    // console.log("updatedPlate :: " + JSON.stringify(promoRows));
+    const currentToastBody = {
+      type: ToastType.Successfully,
+      message: "Exito",
+      description: "Productos agregados al plato correctamente.",
+      image: null,
+    };
+
+    toast.custom((t) => <CustomNotification t={t} body={currentToastBody} />, { position: "top-center" });
+
+    // toast.success("Productos agregados al plato correctamente.");
   };
 
   const handleSelectProductForDish = (product: ProductDetailProduct) => {
@@ -1110,9 +1119,11 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
                   {/* Grid principal de 12 columnas */}
                   <div className="grid grid-cols-12 gap-4 items-start">
 
-                    {/* SECCIÓN IZQUIERDA (6 de 12): Comentario + Botones */}
-                    <div className="col-span-12 md:col-span-6 flex flex-col gap-3">
-                      {/* Comentario 
+                    {/* SECCIÓN IZQUIERDA (6 de 12): Comentario + Botones
+                    INICIO-ROJO-AMARILLO
+                    */}
+                    {/* <div className="col-span-12 md:col-span-6 flex flex-col gap-3"> */}
+                    {/* Comentario 
                       <div className="flex flex-col gap-1 w-full">
                         <label className="text-xs text-slate-500 font-medium">
                           Comentario:
@@ -1124,34 +1135,34 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
                           placeholder="Ej: Sin cebolla, término medio..."
                           className="w-full p-2 bg-white border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-yellow-400 text-sm text-slate-700 h-[38px]"
                         />
-                      </div>
-*/}
-                      {/* Botones orderTypeSendList */}
-                      <div className="flex gap-2 w-full">
-                        {orderTypeSendList.map((type) => {
-                          const valueToSelect = type.code || type.name;
-                          const isSelected = selectedOrderTypeSend === valueToSelect;
+                      </div>*/}
+                    {/* Botones orderTypeSendList */}
+                    {/* <div className="flex gap-2 w-full">
+                      {orderTypeSendList.map((type) => {
+                        const valueToSelect = type.code || type.name;
+                        const isSelected = selectedOrderTypeSend === valueToSelect;
 
-                          return (
-                            <button
-                              key={type.id}
-                              type="button"
-                              onClick={() => handleSelect(valueToSelect)}
-                              aria-pressed={isSelected}
-                              className={`w-1/2 px-3 py-2 text-xs md:text-sm font-medium rounded-lg border-2 transition-all duration-200 select-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#052a3d]/30 text-center ${isSelected
-                                ? "bg-[#052a3d] border-[#052a3d] text-white shadow-sm"
-                                : "bg-white border-gray-200 text-gray-700 hover:border-[#052a3d] hover:bg-gray-50"
-                                }`}
-                            >
-                              {type.name}
-                            </button>
-                          );
-                        })}
-                      </div>
+                        return (
+                          <button
+                            key={type.id}
+                            type="button"
+                            onClick={() => handleSelect(valueToSelect)}
+                            aria-pressed={isSelected}
+                            className={`w-1/2 px-3 py-2 text-xs md:text-sm font-medium rounded-lg border-2 transition-all duration-200 select-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#052a3d]/30 text-center ${isSelected
+                              ? "bg-[#052a3d] border-[#052a3d] text-white shadow-sm"
+                              : "bg-white border-gray-200 text-gray-700 hover:border-[#052a3d] hover:bg-gray-50"
+                              }`}
+                          >
+                            {type.name}
+                          </button>
+                        );
+                      })}
                     </div>
+                  </div> */}
+                    {/* FIN-INICIO-ROJO-AMARILLO */}
 
-                    {/* SECCIÓN DERECHA (6 de 12): Selección de Plato */}
-                    <div className="col-span-12 md:col-span-6 flex flex-col gap-2 border-t md:border-t-0 md:border-l border-gray-100 pt-3 md:pt-0 md:pl-4">
+                    {/* SECCIÓN DERECHA (6 de 12): Selección de Plato md:col-span-6 */}
+                    <div className="col-span-12 md:col-span-12 flex flex-col gap-2 border-t md:border-t-0 md:border-l border-gray-100 pt-3 md:pt-0 md:pl-4">
                       <p className="font-semibold text-base text-[#052A3D] tracking-wider text-center">
                         Seleccione un Plato
                       </p>
@@ -1294,8 +1305,9 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
               )}
             </div>
           </div>
-        </ResponsiveModal>
-      )}
+        </ResponsiveModal >
+      )
+      }
       <GenericModal
         isOpen={showSummary}
         onClose={() => {
@@ -1325,19 +1337,21 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
         tableNumber={table}
         setTableNumber={setTable}
       />
-      {showTicket && createdSale && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="relative max-w-full max-h-full overflow-auto">
-            <button
-              onClick={() => setShowTicket(false)}
-              className="absolute top-2 right-2 z-10 p-2 bg-white rounded-full shadow-lg hover:bg-gray-100 transition"
-            >
-              ✕
-            </button>
-            <RestaurantTicket order={createdSale} />
+      {
+        showTicket && createdSale && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+            <div className="relative max-w-full max-h-full overflow-auto">
+              <button
+                onClick={() => setShowTicket(false)}
+                className="absolute top-2 right-2 z-10 p-2 bg-white rounded-full shadow-lg hover:bg-gray-100 transition"
+              >
+                ✕
+              </button>
+              <RestaurantTicket order={createdSale} />
+            </div>
           </div>
-        </div>
-      )}
+        )
+      }
 
       <ResponsiveModal
         isOpen={isTicketModalOpen}
