@@ -22,7 +22,9 @@ export default function CashLayout({
   }, [router]);
 
   return (
-    <div className={`min-h-screen bg-background pt-${PADDING_TOP}`}>
+    // <div className={`min-h-screen bg-background pt-50 `}>
+    <div className={`min-h-screen bg-background pt-${PADDING_TOP} `}>
+
       <Sidebar />
       <DashboardHeader />
       <main className="lg:ml-64 p-4 lg:p-8">
