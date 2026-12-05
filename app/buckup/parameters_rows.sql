@@ -1,0 +1,5 @@
+INSERT INTO public.parameters (id, "groupKey", code, value, name, description, "sortOrder", "createdAt", "updatedAt", state, "groupId") 
+VALUES 
+(1, 'IMPRESION', 'API_PRINT_URL', 'http://localhost:5182/api/Print/PrintRestaurant', 'URL de la Ticketera Física', 'URL de la Ticketera Física', 1, '2026-06-06 14:57:27.949964+00', '2026-06-06 14:57:27.949964+00', true, 1), 
+(2, 'ADMIN', 'PERMISION_SHIPPING_CART', '0', 'Permisos para modificar valores en carrito de compras', 'Permisos para modificar valores en carrito de compras', 10, '2026-07-27 23:11:32.924186+00', '2026-07-27 23:11:32.924186+00', true, 1), 
+(3, 'ADMIN', 'ALLOWED_CATEGORIES_COMBOS', '6,3', 'Categorías permitidas', 'IDs de categorías que tienen acceso a la funcionalidad', 1, '2026-07-28 00:53:00.633875+00', '2026-07-28 00:53:00.633875+00', true, 1);

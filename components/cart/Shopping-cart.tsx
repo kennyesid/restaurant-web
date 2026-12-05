@@ -52,6 +52,7 @@ import { configService } from "@/services/configService";
 import { buildKitchenTicket } from "@/utils/buildKitchenTicket";
 import { printKitchenTicket } from "@/utils/printKitchenTicket";
 import { printKitchenTicketV2 } from "@/utils/printKitchenTicketV2";
+import { printKitchenTicketV4 } from "@/utils/printKitchenTicketV4";
 
 export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
   const dispatch = useAppDispatch();
@@ -415,17 +416,33 @@ export function ShoppingCart({ onSaleCompleted }: ShoppingCartProps = {}) {
         //   updatedAt: DateUtils.obtenerFechaBoliviaISO(),
         // };
 
-        printKitchenTicketV2(
-          finalSaleData,
-          sessionStorage.getItem("companyName") || "Revisar"
-          // "LA COCINA DE YESHUA"
+        // ESTE ES EL QUE DA BIEN
+        // printKitchenTicketV2(
+        //   finalSaleData,
+        //   sessionStorage.getItem("companyName") || "Revisar"
+        //   // "LA COCINA DE YESHUA"
+        // );
+        console.log('finalSaleData:::::', JSON.stringify(finalSaleData));
+        // INICIO PARA LA IMPRESION
+        const urlImpresion = await parameterService.obtenerValorUrl(
+          "API_PRINT_URL",
+          "print",
         );
 
-        // INICIO PARA LA IMPRESION
-        // const urlImpresion = await parameterService.obtenerValorUrl(
-        //   "API_PRINT_URL",
-        //   "http://localhost/restauranteapi/api/Print/PrintRestaurant",
-        // );
+        switch (urlImpresion) {
+          case 'print':
+            printKitchenTicketV4(
+              finalSaleData,
+              sessionStorage.getItem("companyName") || "Revisar"
+            );
+            break;
+          default:
+            const response = await ApiService.post(
+              urlImpresion,
+              finalSaleData
+            );
+            break;
+        }
 
         // // const urlImpresion = "http://localhost:5182/api/Print/PrintRestaurant";
 

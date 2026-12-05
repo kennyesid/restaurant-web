@@ -52,12 +52,19 @@ export default function LoginPage() {
     let messageLogin = "";
     try {
       const user = await authenticateUser(data.email, data.password);
+      console.log('user_information::', JSON.stringify(user));
       if (user) {
         setDataUser(user);
         sessionStorage.setItem("isAuthenticated", "true");
         sessionStorage.setItem("username", user.fullName || user.username);
         sessionStorage.setItem("userId", user.id.toString());
         sessionStorage.setItem("companyName", user.company_name.toString());
+
+        sessionStorage.setItem("companyAddress", user.company_address.toString());
+        sessionStorage.setItem("companyPhone", user.company_phone.toString());
+
+        sessionStorage.setItem("companyBranchName", user.company_branch_name?.toString());
+        sessionStorage.setItem("companyBranchCity", user.company_branch_city?.toString());
 
         if (user?.groupId) {
 
